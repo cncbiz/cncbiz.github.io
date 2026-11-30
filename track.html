@@ -109,6 +109,43 @@
   .skel { height:230px; border-radius:20px; margin-bottom:12px; background:linear-gradient(90deg,#e9ecef 25%,#f4f6f8 50%,#e9ecef 75%); background-size:200% 100%; animation:sk 1.2s infinite; }
   @keyframes sk { to { background-position:-200% 0; } }
   .reload { border:0; background:none; color:var(--pri); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  /* 📦 수리 접수 링크 (2026-11-30) */
+  .steps8 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 0; margin:18px 0 2px; }
+  .steps8 .st { width:auto; }
+  .steps8 .st::before { content:""; position:absolute; top:11px; left:-50%; width:100%; height:4px; background:var(--line); z-index:-1; }
+  .steps8 .st:nth-child(4n+1)::before { display:none; }
+  .steps8 .st.on::before { background:var(--pri); }
+  .steps8 .st em { font-style:normal; font-size:10.5px; color:var(--pri); font-weight:700; }
+  .kv { margin-top:12px; border-top:1px solid var(--line); }
+  .kv div { display:flex; gap:12px; padding:10px 2px 0; font-size:14px; }
+  .kv em { font-style:normal; color:var(--mut); flex:0 0 64px; } .kv b { font-weight:700; word-break:break-word; }
+  .todo { border:2px solid var(--pri); }
+  .todo h2 { font-size:18px; font-weight:800; letter-spacing:-.02em; } .todo h2 small { display:block; font-size:13px; font-weight:500; color:var(--sub); margin-top:2px; }
+  .addr { margin-top:12px; background:var(--bg); border-radius:14px; padding:14px; }
+  .addr b { display:block; font-size:16px; font-weight:800; line-height:1.4; word-break:keep-all; } .addr span { display:block; font-size:13.5px; color:var(--sub); margin-top:4px; }
+  .row2 { display:flex; gap:8px; margin-top:10px; }
+  .bb { flex:1; display:inline-flex; align-items:center; justify-content:center; min-height:46px; border:0; border-radius:12px; font:inherit; font-weight:800; font-size:15px; cursor:pointer; text-decoration:none; }
+  .bb.p { background:var(--pri); color:#fff; } .bb.s { background:var(--pri-bg); color:var(--pri); } .bb:disabled { background:var(--line); color:var(--mut); }
+  .tip { font-size:12.5px; color:var(--mut); margin-top:8px; line-height:1.6; }
+  .lab { font-size:13px; font-weight:700; color:var(--sub); margin:16px 2px 8px; }
+  .cps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .cp { min-height:46px; border:1.5px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-size:14px; font-weight:700; color:var(--sub); cursor:pointer; }
+  .cp.on { border-color:var(--pri); background:var(--pri-bg); color:var(--pri); }
+  .inp { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; font:inherit; font-size:17px; background:#fff; color:var(--fg); }
+  input.inp { letter-spacing:.04em; font-weight:700; } textarea.inp { font-size:16px; min-height:84px; resize:vertical; }
+  .ferr { color:#e5484d; font-size:12.5px; margin-top:6px; font-weight:600; min-height:1px; }
+  .tl { margin-top:12px; padding-left:16px; border-left:2px solid var(--line); }
+  .tl div { position:relative; padding:0 0 10px 6px; font-size:13.5px; color:var(--sub); }
+  .tl div::before { content:""; position:absolute; left:-23px; top:6px; width:10px; height:10px; border-radius:5px; background:var(--line); }
+  .tl div:first-child::before { background:var(--pri); } .tl div:first-child { color:var(--fg); font-weight:700; }
+  .tl small { display:block; font-size:12px; color:var(--mut); font-weight:500; }
+  .phu { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+  .phu div { aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--bg); } .phu img { width:100%; height:100%; object-fit:cover; display:block; }
+  .add { display:flex; align-items:center; justify-content:center; flex-direction:column; border:1.5px dashed var(--line); border-radius:10px; aspect-ratio:1; font-size:12px; color:var(--mut); cursor:pointer; background:#fff; }
+  .add b { font-size:22px; color:var(--pri); line-height:1; }
+  .okbox { margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--ok-bg); font-size:14px; color:var(--sub); } .okbox b { color:var(--fg); }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#191f28; color:#fff; font-size:14px; font-weight:600; padding:10px 16px; border-radius:12px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:60; }
+  .toast.on { opacity:1; }
 </style>
 </head>
 <body>
@@ -236,7 +273,7 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lbClose(); });
   // 예시 화면 (?demo=1) — 실제 고객 데이터 없이 화면 모양만 보여줌
-  var DEMO = /[?&]demo=1/.test(location.search);
+  var DEMO = /[?&]demo=(1|rcpt)/.test(location.search);
   function demoPic(t, c) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="' + c + '"/><text x="150" y="160" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">' + t + '</text></svg>'); }
   function demoData() {
     var t = new Date(), f = function (n) { var x = new Date(t.getTime() + n * 864e5); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
@@ -247,7 +284,116 @@
       { team: '유상 PDA', no: '4232', name: 'ZEBRA PDA MC3300', sn: '…5520', dIn: f(-11), plan: f(1), fix: f(-3), dOut: f(-2), sg: 4, msg: '출고됐어요', sym: '', work: '스캔엔진 교체, 동작 테스트 완료', price: 210000, free: false, courier: 'CJ대한통운', track: '512345678901' }
     ] };
   }
+  // ───── 📦 수리 접수 링크 (2026-11-30): 장비가 입고되기 전 화면 (도착·입고 후에는 위의 수리 현황 화면) ─────
+  var RS8 = ['접수 완료', '배송 중', '도착(입고)', '점검 중', '견적 안내', '수리 중', '수리 완료', '출고'];
+  var RMSG = ['장비를 보내 주세요', '장비가 오고 있어요', '장비가 도착했어요'];
+  var RCPS = ['CJ대한통운', '우체국', '한진', '롯데', '로젠', '기타'];
+  var RS = { cp: '', no: '', memo: '', sent: false, ph: [], busy: false, d: null };
+  function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.className = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('on'); }, 2000); }
+  function md2(s) { s = String(s || ''); var m = s.match(/(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[2]) + '/' + (+m[3]) : s; }
+  function rcSteps(d) {
+    return '<div class="steps8">' + RS8.map(function (s, i) {
+      var on = i <= d.sg, now = i === d.sg, dt = i === 0 ? md2(d.day) : i === 2 && d.arr ? md2(d.arr) : '';
+      return '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? '✓' : '') + '</i><span>' + s + '</span>' + (on && dt ? '<small>' + dt + '</small>' : (i < 3 && !on && d.auto ? '<em>자동</em>' : '')) + '</div>';
+    }).join('') + '</div>';
+  }
+  function rcSendCard(d) {
+    var ok = RS.cp && (RS.cp === '기타' || RS.no.length >= 9);
+    return '<div class="card todo"><h2>1. 이 주소로 보내 주세요<small>상자 안에 접수번호 ' + esc(d.no) + ' 메모를 넣어 주시면 더 빨라요</small></h2>' +
+      '<div class="addr"><b>' + esc(d.addr) + '</b><span>받는 분 ' + esc(d.to) + ' · ' + esc(d.tel2) + '</span></div>' +
+      '<div class="row2"><button class="bb p" type="button" data-ra="copy">📋 주소 복사</button><button class="bb s" type="button" data-ra="copyall">받는 분까지 복사</button></div>' +
+      '<div class="tip">· 전원 어댑터·배터리도 같이 보내 주세요 (점검에 필요해요)<br>· 완충재로 잘 감싸 주세요 · 착불은 담당자와 먼저 상의해 주세요</div>' +
+      '<h2 style="margin-top:22px">2. 보낸 뒤 송장번호를 알려 주세요<small>입력은 이것만 하시면 돼요</small></h2>' +
+      '<div class="lab">택배사</div><div class="cps">' + RCPS.map(function (c) { return '<button type="button" class="cp' + (RS.cp === c ? ' on' : '') + '" data-rcp="' + c + '" aria-pressed="' + (RS.cp === c) + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<div class="lab"><label for="inv">송장번호</label></div><input class="inp" id="inv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="숫자만 입력" maxlength="16" value="' + esc(RS.no) + '">' +
+      '<div class="ferr" id="ierr"></div>' +
+      '<div class="row2"><button class="bb p" type="button" data-ra="reg" id="reg"' + (ok && !RS.busy ? '' : ' disabled') + '>' + (RS.busy ? '등록하는 중…' : '송장번호 등록') + '</button></div>' +
+      '<div class="tip">퀵·직접 방문은 「기타」를 누르고 등록만 해 주세요</div></div>';
+  }
+  function rcShipCard(d) {
+    var it = { courier: d.cp, track: d.inv }, ev = d.ev || [];
+    var h = '<div class="card"><div class="top">🚚 보내신 택배' + (d.auto ? ' · 자동으로 확인해요' : '') + '</div>';
+    h += '<div class="ship" style="background:var(--pri-bg)"><div>' + esc(d.cp) + '<b>' + esc(d.inv || '번호 없음') + '</b></div>' + (d.inv && d.cp !== '기타' ? '<a class="btn" style="background:var(--pri)" href="' + esc(trackUrl(it)) + '" target="_blank" rel="noopener">배송 조회</a>' : '') + '</div>';
+    if (ev.length) h += '<div class="tl">' + ev.map(function (e) { return '<div>' + esc(e[0]) + '<small>' + esc(e[1]) + '</small></div>'; }).join('') + '</div>';
+    if (d.sg === 2) h += '<div class="okbox">✅ <b>잘 도착했어요.</b> 입고 등록 후 점검을 시작하고, 이 화면에서 진행 상황을 바로 보실 수 있어요.</div>';
+    return h + '</div>';
+  }
+  function rcExtraCard(d) {
+    var h = '<div class="sec">더 알려 주실 내용 <span style="font-weight:500;color:var(--mut);font-size:13px">· 선택</span></div><div class="card">';
+    if (d.memo) h += '<div class="note" style="margin-top:0;margin-bottom:10px"><em>보내 주신 내용</em>' + esc(d.memo) + '</div>';
+    h += '<div class="lab" style="margin-top:0"><label for="memo">추가 증상</label></div><textarea class="inp" id="memo" maxlength="500" placeholder="예) 전원을 켜면 3초 뒤 꺼져요 / 리본 감지 오류가 떠요">' + esc(RS.memo) + '</textarea>';
+    var n = (d.nph || 0) + RS.ph.length;
+    h += '<div class="lab">고장 사진 <span style="font-weight:500;color:var(--mut)">· 최대 5장' + (d.nph ? ' · 보내신 사진 ' + d.nph + '장' : '') + '</span></div><div class="phu">' + RS.ph.map(function (p) { return '<div><img src="' + p + '" alt="올린 사진"></div>'; }).join('') +
+      (n < 5 ? '<label class="add"><b>＋</b>사진 추가<input type="file" accept="image/*" multiple hidden id="pf"></label>' : '') + '</div>';
+    h += '<div class="row2"><button class="bb s" type="button" data-ra="memo"' + (RS.busy ? ' disabled' : '') + '>추가 증상 보내기</button></div>';
+    if (RS.sent) h += '<div class="okbox">✅ <b>담당자에게 전달했어요.</b> 확인 후 필요하면 연락드릴게요.</div>';
+    return h + '<div class="tip">보내 주신 내용과 사진은 담당 직원에게 바로 알림이 가요</div></div>';
+  }
+  function drawRcpt(d) {
+    RS.d = d; $('at').innerHTML = esc(d.at) + ' 기준 · <button class="reload" onclick="load()">새로고침</button>';
+    var h = '<div class="hello"><h1>' + esc(d.co) + ' 고객님,<br>' + (d.sg === 0 ? '수리 접수가 완료됐어요' : d.sg === 1 ? '장비가 오고 있어요' : '장비가 잘 도착했어요') + '</h1><p>이 링크 하나로 발송부터 출고까지 확인하실 수 있어요</p></div>' + contactHtml(d.rep);
+    h += '<div class="card" style="margin-top:12px"><div class="top"><span class="team">' + esc(d.team) + '</span>접수번호 ' + esc(d.no) + '</div><div class="msg">' + RMSG[d.sg] + '</div>' +
+      '<div class="eta">' + (d.sg === 0 ? '아래 주소로 택배를 보낸 뒤 송장번호만 알려 주세요' : d.sg === 1 ? (d.auto ? '도착하면 이 화면이 자동으로 바뀌어요' : '도착하면 담당자가 확인해 화면을 바꿔 드려요') : '곧 입고 등록 후 점검을 시작해요') + '</div>' + rcSteps(d) +
+      '<div class="kv"><div><em>장비</em><b>' + esc(d.eq) + '</b></div><div><em>맡기신 분</em><b>' + esc(d.co) + '</b></div>' + (d.tel ? '<div><em>연락처</em><b>' + esc(d.tel) + '</b></div>' : '') + '</div>' +
+      (d.sym ? '<div class="note"><em>증상 (상담 때 말씀하신 내용)</em>' + esc(d.sym) + '</div>' : '') + '</div>';
+    h += d.sg === 0 ? rcSendCard(d) : rcShipCard(d);
+    h += rcExtraCard(d);
+    if (DEMO) h = '<div class="demo">👀 예시 화면이에요 · 실제 고객 데이터가 아니에요</div>' + h;
+    $('app').innerHTML = h; $('more').innerHTML = moreHtml([{ team: d.team }]);
+    document.title = '수리 접수 ' + d.no + ' · 씨앤씨';
+  }
+  function rcCopy(t, m) { try { navigator.clipboard.writeText(t).then(function () { toast(m); }, function () { toast('주소를 길게 눌러 복사해 주세요'); }); } catch (e) { toast('주소를 길게 눌러 복사해 주세요'); } }
+  function rcApi(q, ok) {
+    if (DEMO) { ok(null); return; }
+    fetch(API + '?' + q + '&k=' + K + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) { if (!d || d.error) { RS.busy = false; drawRcpt(RS.d); toast((d && d.error) || '잠시 후 다시 시도해 주세요'); return; } ok(d); })
+      .catch(function () { RS.busy = false; drawRcpt(RS.d); toast('인터넷 연결을 확인해 주세요'); });
+  }
+  function shrink(f, cb) {   // 휴대폰 사진을 긴 변 1600px JPG로 줄여서 보냄
+    var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.8)); }; im.onerror = function () { cb(''); }; im.src = r.result; }; r.readAsDataURL(f);
+  }
+  function rcSendPhotos(list, i, done) {
+    if (i >= list.length) { done(); return; }
+    if (DEMO) { rcSendPhotos(list, i + 1, done); return; }
+    fetch(API, { method: 'POST', body: JSON.stringify({ api: 'rcphoto', k: K, data: list[i] }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.error) { toast(d.error); done(); return; } rcSendPhotos(list, i + 1, done);
+    }).catch(function () { toast('사진을 보내지 못했어요'); done(); });
+  }
+  document.addEventListener('click', function (e) {
+    if (!RS.d) return; var t = e.target.closest('[data-rcp],[data-ra]'); if (!t) return; var d = RS.d;
+    if (t.dataset.rcp) { RS.cp = t.dataset.rcp; drawRcpt(d); return; }
+    var a = t.dataset.ra;
+    if (a === 'copy') rcCopy(d.addr, '주소를 복사했어요');
+    if (a === 'copyall') rcCopy(d.addr + ' ' + d.to + ' ' + d.tel2, '주소와 받는 분을 복사했어요');
+    if (a === 'reg') {
+      if (RS.cp !== '기타' && !/^\d{9,14}$/.test(RS.no)) { $('ierr').textContent = '송장번호는 숫자 9~14자리예요'; return; }
+      RS.busy = true; drawRcpt(d);
+      rcApi('api=rcship&cp=' + encodeURIComponent(RS.cp) + '&no=' + encodeURIComponent(RS.no), function (nd) {
+        RS.busy = false; if (DEMO) { d.sg = 1; d.cp = RS.cp; d.inv = RS.no; nd = d; } if (nd.mode === 'rcpt') drawRcpt(nd); else { RS.d = null; draw(nd); }
+        toast('등록했어요 · 고맙습니다!'); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (a === 'memo') {
+      var memo = RS.memo.trim(), ph = RS.ph.slice(); if (!memo && !ph.length) { toast('추가 증상이나 사진을 넣어 주세요'); return; }
+      RS.busy = true; drawRcpt(d);
+      var fin = function () { RS.busy = false; RS.sent = true; RS.ph = []; RS.memo = ''; if (DEMO) { drawRcpt(d); return; } fetch(API + '?api=track&k=' + K + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (nd) { if (nd && nd.mode === 'rcpt') drawRcpt(nd); else if (nd && !nd.error) { RS.d = null; draw(nd); } }).catch(function () { drawRcpt(d); }); };
+      var photos = function () { rcSendPhotos(ph, 0, fin); };
+      if (memo) rcApi('api=rcmemo&memo=' + encodeURIComponent(memo), photos); else photos();
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'inv') { var v = e.target.value.replace(/[^0-9]/g, ''); if (v !== e.target.value) e.target.value = v; RS.no = v; $('ierr').textContent = ''; var r = $('reg'); if (r) r.disabled = !(RS.cp && (RS.cp === '기타' || v.length >= 9)); }
+    if (e.target.id === 'memo') RS.memo = e.target.value;
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'pf' || !RS.d) return; var room = 5 - (RS.d.nph || 0) - RS.ph.length;
+    Array.prototype.slice.call(e.target.files, 0, Math.max(0, room)).forEach(function (f) { shrink(f, function (u) { if (u) { RS.ph.push(u); drawRcpt(RS.d); } }); });
+  });
+  function demoRcpt() { var t = new Date(); return { mode: 'rcpt', at: '예시', rep: [{ n: '홍길동', p: '01012345678' }], items: [], no: 'R-1130-01', team: '라벨프린터', co: '(예시) 한빛물류', tel: '010-****-5678', eq: 'ZEBRA 라벨프린터 ZT410 1대', sym: '인쇄할 때 세로 줄이 생기고 라벨 감지가 잘 안 돼요', day: t.toISOString().slice(0, 10), sg: 0, cp: '', inv: '', ev: [], arr: '', memo: '', nph: 0, addr: '(28125) 충청북도 청주시 흥덕구 옥산면 과학산업4로 9', to: '(주)씨앤씨 수리접수', tel2: '080-236-5114', auto: true }; }
   function draw(d) {
+    if (d.mode === 'rcpt') return drawRcpt(d);
+    RS.d = null;
     $('at').innerHTML = esc(d.at) + ' 기준 · <button class="reload" onclick="load()">새로고침</button>';
     var go = d.items.filter(function (x) { return x.sg < 4; }), out = d.items.filter(function (x) { return x.sg === 4; });
     var AD = d.items.length > 0 && d.items.every(isD), W = AD ? '복구' : '수리', O = AD ? '발송' : '출고';   // 데이터복구만 맡긴 고객은 「복구 현황」
@@ -266,7 +412,7 @@
   }
   function fail(t) { $('app').innerHTML = '<div class="hello"></div><div class="err"><b>현황을 볼 수 없어요</b>' + esc(t) + '</div>'; }
   function load() {
-    if (DEMO) { draw(demoData()); $('at').textContent = '예시 화면'; return; }
+    if (DEMO) { if (/demo=rcpt/.test(location.search)) { draw(demoRcpt()); $('at').textContent = '예시 화면'; return; } draw(demoData()); $('at').textContent = '예시 화면'; return; }
     if (!/^[a-f0-9]{20}$/.test(K)) { fail('링크 주소가 올바르지 않아요. 받으신 링크를 다시 눌러 주세요.'); return; }
     fetch(API + '?api=track&k=' + K + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.error) { fail((d && d.error) || '잠시 후 다시 시도해 주세요.'); return; }
@@ -274,7 +420,7 @@
     }).catch(function () { fail('인터넷 연결을 확인한 뒤 다시 시도해 주세요.'); });
   }
   load();
-  document.addEventListener('visibilitychange', function () { if (!DEMO && document.visibilityState === 'visible' && /^[a-f0-9]{20}$/.test(K) && !$('lb').classList.contains('on')) load(); });
+  document.addEventListener('visibilitychange', function () { if (!DEMO && document.visibilityState === 'visible' && /^[a-f0-9]{20}$/.test(K) && !$('lb').classList.contains('on') && !(RS.d && (RS.no || RS.memo || RS.ph.length || RS.busy))) load(); });
 </script>
 </body>
 </html>
