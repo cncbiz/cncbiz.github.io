@@ -253,9 +253,9 @@
     return h + '</div>';
   }
   function telFmt(p) { p = String(p || ''); return p.length === 11 ? p.slice(0, 3) + '-' + p.slice(3, 7) + '-' + p.slice(7) : p.length === 10 ? p.slice(0, 3) + '-' + p.slice(3, 6) + '-' + p.slice(6) : p; }
-  function contactHtml(rep) {
+  function contactHtml(rep, D) {
     return (rep || []).filter(function (r) { return r && r.p; }).slice(0, 2).map(function (r) {
-      return '<div class="contact"><div>수리 담당 영업<b>' + esc(r.n) + '</b>' + esc(telFmt(r.p)) + '</div>' +
+      return '<div class="contact"><div>' + (D ? '복구 담당' : '수리 담당 영업') + '<b>' + esc(r.n) + '</b>' + esc(telFmt(r.p)) + '</div>' +
         '<a class="cbtn sms" href="sms:' + esc(r.p) + '">💬 문자</a><a class="cbtn call" href="tel:' + esc(r.p) + '">📞 전화</a></div>';
     }).join('');
   }
@@ -286,13 +286,14 @@
   }
   // ───── 📦 수리 접수 링크 (2026-11-30): 장비가 입고되기 전 화면 (도착·입고 후에는 위의 수리 현황 화면) ─────
   var RS8 = ['접수 완료', '배송 중', '도착(입고)', '점검 중', '견적 안내', '수리 중', '수리 완료', '출고'];
+  var RS8D = ['접수 완료', '배송 중', '도착(입고)', '진단 중', '견적 안내', '복구 중', '복구 완료', '발송'];   // 데이터복구는 「복구」 문구로
   var RMSG = ['장비를 보내 주세요', '장비가 오고 있어요', '장비가 도착했어요'];
   var RCPS = ['CJ대한통운', '우체국', '한진', '롯데', '로젠', '기타'];
   var RS = { cp: '', no: '', memo: '', sent: false, ph: [], busy: false, d: null };
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.className = 'toast'; document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('on'); }, 2000); }
   function md2(s) { s = String(s || ''); var m = s.match(/(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[2]) + '/' + (+m[3]) : s; }
   function rcSteps(d) {
-    return '<div class="steps8">' + RS8.map(function (s, i) {
+    return '<div class="steps8">' + (isD(d) ? RS8D : RS8).map(function (s, i) {
       var on = i <= d.sg, now = i === d.sg, dt = i === 0 ? md2(d.day) : i === 2 && d.arr ? md2(d.arr) : '';
       return '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? '✓' : '') + '</i><span>' + s + '</span>' + (on && dt ? '<small>' + dt + '</small>' : (i < 3 && !on && d.auto ? '<em>자동</em>' : '')) + '</div>';
     }).join('') + '</div>';
@@ -302,7 +303,7 @@
     return '<div class="card todo"><h2>1. 이 주소로 보내 주세요<small>상자 안에 접수번호 ' + esc(d.no) + ' 메모를 넣어 주시면 더 빨라요</small></h2>' +
       '<div class="addr"><b>' + esc(d.addr) + '</b><span>받는 분 ' + esc(d.to) + ' · ' + esc(d.tel2) + '</span></div>' +
       '<div class="row2"><button class="bb p" type="button" data-ra="copy">📋 주소 복사</button><button class="bb s" type="button" data-ra="copyall">받는 분까지 복사</button></div>' +
-      '<div class="tip">· 전원 어댑터·배터리도 같이 보내 주세요 (점검에 필요해요)<br>· 완충재로 잘 감싸 주세요 · 착불은 담당자와 먼저 상의해 주세요</div>' +
+      '<div class="tip">' + (isD(d) ? '· 외장하드는 케이블·전원 어댑터도 같이 보내 주세요<br>· 충격이 없게 완충재로 잘 감싸 주세요 · 착불은 담당자와 먼저 상의해 주세요' : '· 전원 어댑터·배터리도 같이 보내 주세요 (점검에 필요해요)<br>· 완충재로 잘 감싸 주세요 · 착불은 담당자와 먼저 상의해 주세요') + '</div>' +
       '<h2 style="margin-top:22px">2. 보낸 뒤 송장번호를 알려 주세요<small>입력은 이것만 하시면 돼요</small></h2>' +
       '<div class="lab">택배사</div><div class="cps">' + RCPS.map(function (c) { return '<button type="button" class="cp' + (RS.cp === c ? ' on' : '') + '" data-rcp="' + c + '" aria-pressed="' + (RS.cp === c) + '">' + c + '</button>'; }).join('') + '</div>' +
       '<div class="lab"><label for="inv">송장번호</label></div><input class="inp" id="inv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="숫자만 입력" maxlength="16" value="' + esc(RS.no) + '">' +
@@ -315,15 +316,15 @@
     var h = '<div class="card"><div class="top">🚚 보내신 택배' + (d.auto ? ' · 자동으로 확인해요' : '') + '</div>';
     h += '<div class="ship" style="background:var(--pri-bg)"><div>' + esc(d.cp) + '<b>' + esc(d.inv || '번호 없음') + '</b></div>' + (d.inv && d.cp !== '기타' ? '<a class="btn" style="background:var(--pri)" href="' + esc(trackUrl(it)) + '" target="_blank" rel="noopener">배송 조회</a>' : '') + '</div>';
     if (ev.length) h += '<div class="tl">' + ev.map(function (e) { return '<div>' + esc(e[0]) + '<small>' + esc(e[1]) + '</small></div>'; }).join('') + '</div>';
-    if (d.sg === 2) h += '<div class="okbox">✅ <b>잘 도착했어요.</b> 입고 등록 후 점검을 시작하고, 이 화면에서 진행 상황을 바로 보실 수 있어요.</div>';
+    if (d.sg === 2) h += '<div class="okbox">✅ <b>잘 도착했어요.</b> 입고 등록 후 ' + (isD(d) ? '진단' : '점검') + '을 시작하고, 이 화면에서 진행 상황을 바로 보실 수 있어요.</div>';
     return h + '</div>';
   }
   function rcExtraCard(d) {
     var h = '<div class="sec">더 알려 주실 내용 <span style="font-weight:500;color:var(--mut);font-size:13px">· 선택</span></div><div class="card">';
     if (d.memo) h += '<div class="note" style="margin-top:0;margin-bottom:10px"><em>보내 주신 내용</em>' + esc(d.memo) + '</div>';
-    h += '<div class="lab" style="margin-top:0"><label for="memo">추가 증상</label></div><textarea class="inp" id="memo" maxlength="500" placeholder="예) 전원을 켜면 3초 뒤 꺼져요 / 리본 감지 오류가 떠요">' + esc(RS.memo) + '</textarea>';
+    h += '<div class="lab" style="margin-top:0"><label for="memo">추가 증상</label></div><textarea class="inp" id="memo" maxlength="500" placeholder="' + (isD(d) ? '예) 떨어뜨린 뒤 인식이 안 돼요 / 꼭 필요한 폴더: 회계 자료' : '예) 전원을 켜면 3초 뒤 꺼져요 / 리본 감지 오류가 떠요') + '">' + esc(RS.memo) + '</textarea>';
     var n = (d.nph || 0) + RS.ph.length;
-    h += '<div class="lab">고장 사진 <span style="font-weight:500;color:var(--mut)">· 최대 5장' + (d.nph ? ' · 보내신 사진 ' + d.nph + '장' : '') + '</span></div><div class="phu">' + RS.ph.map(function (p) { return '<div><img src="' + p + '" alt="올린 사진"></div>'; }).join('') +
+    h += '<div class="lab">' + (isD(d) ? '장비 사진' : '고장 사진') + ' <span style="font-weight:500;color:var(--mut)">· 최대 5장' + (d.nph ? ' · 보내신 사진 ' + d.nph + '장' : '') + '</span></div><div class="phu">' + RS.ph.map(function (p) { return '<div><img src="' + p + '" alt="올린 사진"></div>'; }).join('') +
       (n < 5 ? '<label class="add"><b>＋</b>사진 추가<input type="file" accept="image/*" multiple hidden id="pf"></label>' : '') + '</div>';
     h += '<div class="row2"><button class="bb s" type="button" data-ra="memo"' + (RS.busy ? ' disabled' : '') + '>추가 증상 보내기</button></div>';
     if (RS.sent) h += '<div class="okbox">✅ <b>담당자에게 전달했어요.</b> 확인 후 필요하면 연락드릴게요.</div>';
@@ -331,16 +332,16 @@
   }
   function drawRcpt(d) {
     RS.d = d; $('at').innerHTML = esc(d.at) + ' 기준 · <button class="reload" onclick="load()">새로고침</button>';
-    var h = '<div class="hello"><h1>' + esc(d.co) + ' 고객님,<br>' + (d.sg === 0 ? '수리 접수가 완료됐어요' : d.sg === 1 ? '장비가 오고 있어요' : '장비가 잘 도착했어요') + '</h1><p>이 링크 하나로 발송부터 출고까지 확인하실 수 있어요</p></div>' + contactHtml(d.rep);
+    var h = '<div class="hello"><h1>' + esc(d.co) + ' 고객님,<br>' + (d.sg === 0 ? (isD(d) ? '복구 접수가 완료됐어요' : '수리 접수가 완료됐어요') : d.sg === 1 ? '장비가 오고 있어요' : '장비가 잘 도착했어요') + '</h1><p>이 링크 하나로 ' + (isD(d) ? '보내실 때부터 복구·발송까지' : '발송부터 출고까지') + ' 확인하실 수 있어요</p></div>' + contactHtml(d.rep, isD(d));
     h += '<div class="card" style="margin-top:12px"><div class="top"><span class="team">' + esc(d.team) + '</span>접수번호 ' + esc(d.no) + '</div><div class="msg">' + RMSG[d.sg] + '</div>' +
-      '<div class="eta">' + (d.sg === 0 ? '아래 주소로 택배를 보낸 뒤 송장번호만 알려 주세요' : d.sg === 1 ? (d.auto ? '도착하면 이 화면이 자동으로 바뀌어요' : '도착하면 담당자가 확인해 화면을 바꿔 드려요') : '곧 입고 등록 후 점검을 시작해요') + '</div>' + rcSteps(d) +
+      '<div class="eta">' + (d.sg === 0 ? '아래 주소로 택배를 보낸 뒤 송장번호만 알려 주세요' : d.sg === 1 ? (d.auto ? '도착하면 이 화면이 자동으로 바뀌어요' : '도착하면 담당자가 확인해 화면을 바꿔 드려요') : (isD(d) ? '곧 입고 등록 후 진단을 시작해요' : '곧 입고 등록 후 점검을 시작해요')) + '</div>' + rcSteps(d) +
       '<div class="kv"><div><em>장비</em><b>' + esc(d.eq) + '</b></div><div><em>맡기신 분</em><b>' + esc(d.co) + '</b></div>' + (d.tel ? '<div><em>연락처</em><b>' + esc(d.tel) + '</b></div>' : '') + '</div>' +
       (d.sym ? '<div class="note"><em>증상 (상담 때 말씀하신 내용)</em>' + esc(d.sym) + '</div>' : '') + '</div>';
     h += d.sg === 0 ? rcSendCard(d) : rcShipCard(d);
     h += rcExtraCard(d);
     if (DEMO) h = '<div class="demo">👀 예시 화면이에요 · 실제 고객 데이터가 아니에요</div>' + h;
     $('app').innerHTML = h; $('more').innerHTML = moreHtml([{ team: d.team }]);
-    document.title = '수리 접수 ' + d.no + ' · 씨앤씨';
+    document.title = (isD(d) ? '복구 접수 ' : '수리 접수 ') + d.no + ' · 씨앤씨';
   }
   function rcCopy(t, m) { try { navigator.clipboard.writeText(t).then(function () { toast(m); }, function () { toast('주소를 길게 눌러 복사해 주세요'); }); } catch (e) { toast('주소를 길게 눌러 복사해 주세요'); } }
   function rcApi(q, ok) {
@@ -398,7 +399,7 @@
     var go = d.items.filter(function (x) { return x.sg < 4; }), out = d.items.filter(function (x) { return x.sg === 4; });
     var AD = d.items.length > 0 && d.items.every(isD), W = AD ? '복구' : '수리', O = AD ? '발송' : '출고';   // 데이터복구만 맡긴 고객은 「복구 현황」
     var h = '<div class="hello"><h1>' + esc(d.co) + '<br>고객님의 ' + W + ' 현황이에요</h1>' +
-      '<p>' + (go.length ? '지금 ' + go.length + '대를 ' + W + '하고 있어요' : '진행 중인 ' + W + '가 없어요') + '</p></div>' + contactHtml(d.rep);
+      '<p>' + (go.length ? '지금 ' + go.length + '대를 ' + W + '하고 있어요' : '진행 중인 ' + W + '가 없어요') + '</p></div>' + contactHtml(d.rep, AD);
     h += '<div class="sumrow"><div><em>진행 중</em><b>' + go.length + '대</b></div><div><em>최근 ' + O + '</em><b>' + out.length + '대</b></div></div>';
     if (!d.items.length) h += '<div class="empty" style="margin-top:14px"><b>표시할 장비가 없어요</b>최근 90일 안에 맡기신 장비가 없거나 아직 등록 전이에요.</div>';
     if (go.length) h += '<div class="sec">' + W + ' 진행 중</div>' + go.map(card).join('');
