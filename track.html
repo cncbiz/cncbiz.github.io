@@ -79,6 +79,7 @@
   .contact div b { display:block; font-size:16px; color:var(--fg); font-weight:800; }
   .cbtn { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px; height:42px; padding:0 14px; border-radius:12px; font-weight:800; font-size:14px; text-decoration:none; }
   .cbtn.call { background:var(--pri); color:#fff; } .cbtn.sms { background:var(--pri-bg); color:var(--pri); }
+  .tcall { margin-left:auto; flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:34px; padding:0 12px; border-radius:10px; background:var(--pri); color:#fff; font-weight:800; font-size:13px; text-decoration:none; }   /* 📞 접수 카드 오른쪽 위: 지정된 담당자에게 전화 (2026-12-02) */
   .links { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
   .lk { display:flex; align-items:center; gap:10px; background:var(--card); border-radius:16px; padding:14px; text-decoration:none; color:var(--fg); }
   .lk i { flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:19px; background:var(--bg); }
@@ -253,6 +254,7 @@
     return h + '</div>';
   }
   function telFmt(p) { p = String(p || ''); return p.length === 11 ? p.slice(0, 3) + '-' + p.slice(3, 7) + '-' + p.slice(7) : p.length === 10 ? p.slice(0, 3) + '-' + p.slice(3, 6) + '-' + p.slice(6) : p; }
+  function repTop(rep) { var r = (rep || []).filter(function (x) { return x && x.p; })[0]; return r ? '<a class="tcall" data-tl="call" href="tel:' + esc(r.p) + '" aria-label="담당 ' + esc(r.n) + '에게 전화하기">📞 담당자 연락하기</a>' : ''; }
   function contactHtml(rep, D) {
     return (rep || []).filter(function (r) { return r && r.p; }).slice(0, 2).map(function (r) {
       return '<div class="contact"><div>' + (D ? '복구 담당' : '수리 담당 영업') + '<b>' + esc(r.n) + '</b>' + esc(telFmt(r.p)) + '</div>' +
@@ -337,8 +339,8 @@
   }
   function drawRcpt(d) {
     RS.d = d; $('at').innerHTML = esc(d.at) + ' 기준 · <button class="reload" onclick="load()">새로고침</button>';
-    var h = '<div class="hello"><h1>' + esc(d.co) + ' 고객님,<br>' + (d.sg === 0 ? (isD(d) ? '복구 접수가 완료됐어요' : '수리 접수가 완료됐어요') : d.sg === 1 ? '장비가 오고 있어요' : '장비가 잘 도착했어요') + '</h1><p>이 링크 하나로 ' + (isD(d) ? '보내실 때부터 복구·발송까지' : '발송부터 출고까지') + ' 확인하실 수 있어요</p></div>' + contactHtml(d.rep, isD(d));
-    h += '<div class="card" style="margin-top:12px"><div class="top"><span class="team">' + esc(d.team) + '</span>접수번호 ' + esc(d.no) + '</div><div class="msg">' + RMSG[d.sg] + '</div>' +
+    var h = '<div class="hello"><h1>' + esc(d.co) + ' 고객님,<br>' + (d.sg === 0 ? (isD(d) ? '복구 접수가 완료됐어요' : '수리 접수가 완료됐어요') : d.sg === 1 ? '장비가 오고 있어요' : '장비가 잘 도착했어요') + '</h1><p>이 링크 하나로 ' + (isD(d) ? '보내실 때부터 복구·발송까지' : '발송부터 출고까지') + ' 확인하실 수 있어요</p></div>';   // 담당자 연락은 아래 카드 오른쪽 위 버튼으로 (2026-12-02)
+    h += '<div class="card" style="margin-top:12px"><div class="top"><span class="team">' + esc(d.team) + '</span>접수번호 ' + esc(d.no) + repTop(d.rep) + '</div><div class="msg">' + RMSG[d.sg] + '</div>' +
       '<div class="eta">' + (d.sg === 0 ? '아래 주소로 택배를 보낸 뒤 송장번호만 알려 주세요' : d.sg === 1 ? (d.auto ? '도착하면 이 화면이 자동으로 바뀌어요' : '도착하면 담당자가 확인해 화면을 바꿔 드려요') : (isD(d) ? '곧 입고 등록 후 진단을 시작해요' : '곧 입고 등록 후 점검을 시작해요')) + '</div>' + rcSteps(d) +
       '<div class="kv"><div><em>장비</em><b>' + esc(d.eq) + '</b></div><div><em>맡기신 분</em><b>' + esc(d.co) + '</b></div>' + (d.tel ? '<div><em>연락처</em><b>' + esc(d.tel) + '</b></div>' : '') + '</div>' +
       (d.sym ? '<div class="note"><em>증상 (상담 때 말씀하신 내용)</em>' + esc(d.sym) + '</div>' : '') + '</div>';
