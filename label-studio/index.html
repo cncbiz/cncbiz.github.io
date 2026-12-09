@@ -188,7 +188,7 @@ th{position:sticky;top:0;background:var(--panel);font-weight:600}
     <div id="pmDrv"><label class="f">프린터<select id="prSel"><option value="">목록 불러오는 중…</option></select></label><p class="note">ZPL을 RAW로 드라이버 큐에 보냅니다(Windows 스풀러 / macOS·Linux CUPS).</p></div>
     <div id="pmBp" hidden><label class="f">프린터<select id="bpSel"><option value="">찾는 중…</option></select></label><p class="note">Zebra Browser Print(무료)가 이 PC에 설치되어 실행 중이어야 합니다. 처음 인쇄할 때 Browser Print 창에서 이 파일의 접근을 허용해 주세요.</p></div>
     <div id="pmNet" hidden><div class="row2"><label class="f">프린터 IP<input id="ip" placeholder="192.168.0.50" inputmode="decimal"></label><label class="f">포트<input id="port" type="number" value="9100"></label></div></div>
-    <div id="pmFile" hidden><p class="note">브라우저에서는 프린터에 직접 보낼 수 없습니다. ZPL을 복사하거나 파일로 저장해 Zebra Setup Utilities 등으로 보내세요.</p></div>
+    <div id="pmFile" hidden><p class="note"><b>라벨 도우미</b>를 한 번 설치해 두면, 여기서 저장한 .zpl 파일을 열기만 해도 바로 인쇄됩니다. <a href="label-helper.zip" download>라벨 도우미 받기 (Windows)</a></p></div>
     <div class="row2">
       <label class="f">범위<select id="range"><option value="all">데이터 전체 행</option><option value="first">첫 행만(미리보기)</option></select></label>
       <label class="f">행당 매수<input id="copies" type="number" min="1" max="9999" value="1"></label>
