@@ -106,7 +106,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:3px;color:var(--ink)}
 
   <section class="stage">
     <div class="liner"><canvas id="cv" tabindex="0" aria-label="라벨 미리보기"></canvas></div>
-    <div class="zoom"><span>확대</span><input id="zm" type="range" min="2" max="14" step="0.5"><span id="zmv"></span><button id="bFit">맞춤</button><label class="chk"><input id="snap" type="checkbox" checked>1mm 격자</label></div>
+    <div class="zoom"><span>확대</span><input id="zm" type="range" min="2" max="14" step="0.5"><span id="zmv"></span><button id="bFit">맞춤</button><label class="chk"><input id="snap" type="checkbox" checked>1mm 격자</label><label class="chk" title="프린터 해상도 그대로(도트) 보기"><input id="dotv" type="checkbox">실제 인쇄 도트</label></div>
     <p class="hint">개체를 끌어 옮기고, 오른쪽 아래 모서리로 크기를 바꿉니다. 방향키 0.5mm(Shift 5mm) · Delete 삭제 · Ctrl+D 복제. 글자에 <b>{{열이름}}</b>, <b>{{SN}}</b>, <b>{{DATE}}</b>를 넣으면 인쇄할 때 값이 바뀝니다.</p>
   </section>
 
@@ -330,7 +330,7 @@ function renderTable(){
 
 /* ---------- rasters (dots) ---------- */
 const rcache=new Map();
-function bitsFromCanvas(c){const {width:w,height:h}=c;const d=c.getContext('2d').getImageData(0,0,w,h).data;const b=new Uint8Array(w*h);for(let i=0;i<w*h;i++){const a=d[i*4+3],l=(d[i*4]+d[i*4+1]+d[i*4+2])/3;b[i]=(a>127&&l<128)?1:0}return{w,h,b}}
+function bitsFromCanvas(c){const {width:w,height:h}=c;const d=c.getContext('2d').getImageData(0,0,w,h).data;const b=new Uint8Array(w*h);for(let i=0;i<w*h;i++){const a=d[i*4+3],l=(d[i*4]+d[i*4+1]+d[i*4+2])/3;b[i]=(a>127&&l<150)?1:0}return{w,h,b}}
 function bw(bcid,text){if(!window.bwipjs)throw new Error('바코드 라이브러리 로딩 중');const c=document.createElement('canvas');const d2=bcid==='qrcode'||bcid==='datamatrix';
  bwipjs.toCanvas(c,{bcid,text,scale:1,includetext:false,paddingwidth:0,paddingheight:0,...(d2?{}:{height:1}),...(bcid==='qrcode'?{eclevel:'M'}:{})});
  const r=bitsFromCanvas(c);if(!d2)return r;
@@ -389,7 +389,8 @@ function draw(){
   }else{
    const r=raster(o,c);
    if(r.err){g.fillStyle='rgba(216,52,42,.12)';g.fillRect(o.x*Z,o.y*Z,r.w*k,r.h*k);g.fillStyle='#d8342a';g.font=`${Math.max(10,Z*2)}px sans-serif`;g.textBaseline='top';g.fillText('⚠ '+r.err,o.x*Z+4,o.y*Z+4);continue}
-   g.drawImage(bmp(r),o.x*Z,o.y*Z,r.w*k,r.h*k);
+   if(o.type==='text'&&!$('#dotv').checked){const hd=Math.max(8,dots(o.h));g.save();g.imageSmoothingEnabled=true;g.fillStyle='#000';g.textBaseline='top';g.font=textFont(o,hd*k,r.lines.join('\n'));r.lines.forEach((s,i)=>g.fillText(s,o.x*Z,o.y*Z+(i*r.lh+Math.round(hd*0.06))*k));g.restore()}
+   else g.drawImage(bmp(r),o.x*Z,o.y*Z,r.w*k,r.h*k);
    if(r.hri){g.font=`600 ${r.hri*k*0.8}px "Roboto Condensed",sans-serif`;g.textAlign='center';g.textBaseline='top';g.fillText(r.hriText,o.x*Z+r.w*k/2,o.y*Z+(r.bh+r.hri*0.12)*k);g.textAlign='left'}
   }
  }
@@ -533,7 +534,7 @@ $$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>{x.setAtt
 /* ---------- zoom ---------- */
 function fit(){const st=$('.stage');const avail=Math.max(200,st.clientWidth-90);Z=Math.max(2,Math.min(14,Math.floor(Math.min(avail/L.w,420/L.h)*2)/2));$('#zm').value=Z;$('#zmv').textContent=Math.round(Z/3.78*100)+'%'}
 $('#zm').oninput=e=>{Z=+e.target.value;$('#zmv').textContent=Math.round(Z/3.78*100)+'%';draw()};
-$('#bFit').onclick=()=>{fit();draw()};$('#snap').onchange=draw;
+$('#bFit').onclick=()=>{fit();draw()};$('#snap').onchange=draw;$('#dotv').onchange=draw;
 function renderAll(){draw();renderProps();renderZpl()}
 
 /* ---------- templates ---------- */
