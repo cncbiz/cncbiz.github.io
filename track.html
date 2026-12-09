@@ -112,8 +112,9 @@
   .reload { border:0; background:none; color:var(--pri); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
   /* 📦 수리 접수 링크 (2026-11-30) */
   .steps8 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 0; margin:18px 0 2px; }
-  .steps8 .st { width:auto; }
-  .steps8 .st::before { content:""; position:absolute; top:11px; left:-50%; width:100%; height:4px; background:var(--line); z-index:-1; }
+  .steps8 .st { width:auto; z-index:auto; }   /* 선이 동그라미 위로 지나가지 않게 (2026-12-09) */
+  .steps8 .st i { position:relative; z-index:1; }
+  .steps8 .st::before { content:""; position:absolute; top:11px; left:-50%; width:100%; height:4px; background:var(--line); z-index:0; }
   .steps8 .st:nth-child(4n+1)::before { display:none; }
   .steps8 .st.on::before { background:var(--pri); }
   .steps8 .st em { font-style:normal; font-size:10.5px; color:var(--pri); font-weight:700; }
@@ -159,6 +160,7 @@
 </div>
 <script>
   var API = 'https://script.google.com/macros/s/AKfycbw6Qsi7ZVZktH4xutPdGWHkYaM1u2nw6HGJDN3u8mBQVk0sbqBTpPliLXGwn20O_ix8/exec';
+  var CK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';   // ✓ 글자 대신 그림 — 기기마다 글꼴이 달라 체크가 찌그러져 보이던 문제 (2026-12-09)
   var STEPS = ['입고', '점검·견적', '수리', '출고 준비', '출고'];
   var STEPS_D = ['접수', '진단', '복구', '복구완료', '발송'];   // 데이터복구는 「복구 현황」 단계로 (2026-11-26)
   function isD(it) { return it && it.team === '데이터복구'; }
@@ -210,7 +212,7 @@
     h += '<div class="steps"><div class="bar" style="width:calc((100% - 24px) * ' + (it.sg / 4) + ')"></div>';
     (D ? STEPS_D : STEPS).forEach(function (s, i) {
       var on = i <= it.sg, now = i === it.sg;
-      h += '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? '✓' : '') + '</i><span>' + s + '</span>' + (on && stepDate[i] ? '<small>' + md(stepDate[i]) + '</small>' : '') + '</div>';
+      h += '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? CK : '') + '</i><span>' + s + '</span>' + (on && stepDate[i] ? '<small>' + md(stepDate[i]) + '</small>' : '') + '</div>';
     });
     h += '</div>';
     // 날짜
@@ -304,7 +306,7 @@
   function rcSteps(d) {
     return '<div class="steps8">' + (isD(d) ? RS8D : RS8).map(function (s, i) {
       var on = i <= d.sg, now = i === d.sg, dt = i === 0 ? md2(d.day) : i === 2 && d.arr ? md2(d.arr) : '';
-      return '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? '✓' : '') + '</i><span>' + s + '</span>' + (on && dt ? '<small>' + dt + '</small>' : (i < 3 && !on && d.auto ? '<em>자동</em>' : '')) + '</div>';
+      return '<div class="st' + (on ? ' on' : '') + (now ? ' now' : '') + '"><i>' + (on && !now ? CK : '') + '</i><span>' + s + '</span>' + (on && dt ? '<small>' + dt + '</small>' : (i < 3 && !on && d.auto ? '<em>자동</em>' : '')) + '</div>';
     }).join('') + '</div>';
   }
   function rcSendCard(d) {
