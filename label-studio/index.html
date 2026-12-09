@@ -638,7 +638,7 @@ $('#bDlZ').onclick=async e=>{const z=zplLabel(ctxFor(0),1);if(desk?.fs){try{cons
 $('#ip').value=store.get('labelstudio.ip')||'';
 
 if(/^https?:$/.test(location.protocol)&&STANDALONE){const b=$('#bGet');b.hidden=false;b.onclick=async()=>{try{const t=await (await fetch(location.pathname.endsWith('/')?location.pathname+'index.html':location.pathname)).text();blobSave('라벨스튜디오.html',t)}catch(e){flash(b,'다운로드 실패')}}}
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl&&navigator.serviceWorker.controller){rl=true;location.reload()}})}
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#bInst').hidden=false});
 window.addEventListener('appinstalled',()=>{$('#bInst').hidden=true});
 $('#bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice.catch(()=>null);if(r?.outcome==='accepted')$('#bInst').hidden=true;instEv=null};
