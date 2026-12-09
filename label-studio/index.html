@@ -60,6 +60,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:3px;color:var(--ink)}
   <div class="grp">
     <button id="bInst" class="pri" hidden>앱으로 설치</button>
     <button id="bGet" hidden title="인터넷 없이도 열리는 PC용 파일(.html)">PC용 다운로드</button>
+    <button id="bDl">다운로드</button>
     <button id="bTpl">템플릿</button>
     <button id="bPrint" class="pri">인쇄</button>
   </div>
@@ -174,7 +175,9 @@ th{position:sticky;top:0;background:var(--panel);font-weight:600}
 .tpl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tpl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tpl div{display:flex;gap:6px;flex:none}
-.tpl button{min-height:34px;padding:4px 10px}
+.tpl button,.tpl .btn{min-height:34px;padding:6px 12px}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.tpl small{font-size:13px}
 </style>
 <div class="dlg" id="dPrint" hidden role="dialog" aria-modal="true" aria-labelledby="hP">
   <div class="card">
@@ -199,6 +202,16 @@ th{position:sticky;top:0;background:var(--panel);font-weight:600}
   </div>
 </div>
 
+<div class="dlg" id="dDl" hidden role="dialog" aria-modal="true" aria-labelledby="hD">
+  <div class="card">
+    <h3 id="hD">다운로드</h3>
+    <div class="tpl"><span><b>라벨 도우미 (Windows)</b><br><small class="note">설치하면 .zpl 파일을 열기만 해도 바로 인쇄</small></span><div><a class="btn" href="label-helper.zip" download>받기</a></div></div>
+    <div class="tpl"><span><b>라벨 스튜디오 PC용 파일</b><br><small class="note">인터넷 없이 여는 .html (zip)</small></span><div><a class="btn" href="label-studio.zip" download>받기</a></div></div>
+    <div class="tpl"><span><b>Zebra Browser Print</b><br><small class="note">설치하면 이 화면에서 프린터로 바로 인쇄 (Zebra 공식)</small></span><div><a class="btn" href="https://www.zebra.com/us/en/support-downloads/software/printer-software/browser-print.html" target="_blank" rel="noopener">Zebra 사이트</a></div></div>
+    <p class="note">라벨 도우미 사용법: 압축을 풀고 install.bat 실행 → 프린터 선택 → 이후 [인쇄 → ZPL 파일/복사 → ZPL 파일 저장]한 파일을 열면 인쇄됩니다.</p>
+    <div class="act"><button id="bDClose">닫기</button></div>
+  </div>
+</div>
 <div class="dlg" id="dTpl" hidden role="dialog" aria-modal="true" aria-labelledby="hT">
   <div class="card">
     <h3 id="hT">템플릿</h3>
@@ -643,6 +656,7 @@ let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefau
 window.addEventListener('appinstalled',()=>{$('#bInst').hidden=true});
 $('#bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();const r=await instEv.userChoice.catch(()=>null);if(r?.outcome==='accepted')$('#bInst').hidden=true;instEv=null};
 if(matchMedia('(display-mode: standalone)').matches)$('#bGet').hidden=true;
+$('#bDl').onclick=()=>$('#dDl').hidden=false;$('#bDClose').onclick=()=>$('#dDl').hidden=true;
 /* ---------- boot ---------- */
 syncSetup();parseData();fit();renderAll();
 const redraw=()=>{rcache.clear();renderAll()};
