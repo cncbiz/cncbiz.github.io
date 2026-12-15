@@ -259,7 +259,7 @@
   function repTop(rep) { var r = (rep || []).filter(function (x) { return x && x.p; })[0]; return r ? '<a class="tcall" data-tl="call" href="tel:' + esc(r.p) + '" aria-label="담당 ' + esc(r.n) + '에게 전화하기">📞 담당자 연락하기</a>' : ''; }
   function contactHtml(rep, D) {
     return (rep || []).filter(function (r) { return r && r.p; }).slice(0, 2).map(function (r) {
-      return '<div class="contact"><div>' + (D ? '복구 담당' : '수리 담당 영업') + '<b>' + esc(r.n) + '</b>' + esc(telFmt(r.p)) + '</div>' +
+      return '<div class="contact"><div>' + (D ? '복구 담당' : '수리 담당 영업') + '<b>' + esc(r.n) + '</b></div>' +   // 2026-12-15 이름 밑 번호는 숨김 (문자·전화 버튼은 그대로)
         '<a class="cbtn sms" data-tl="sms" href="sms:' + esc(r.p) + '">💬 문자</a><a class="cbtn call" data-tl="call" href="tel:' + esc(r.p) + '">📞 전화</a></div>';
     }).join('');
   }
