@@ -108,6 +108,8 @@
   var qs; try { qs = new URLSearchParams(location.search); } catch (e) { qs = { get: function () { return null; } }; }
   var SRC = String(qs.get('src') || 'qr').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'qr';
   var D = String(qs.get('d') || ''); if (!/^(pda|lp|ind|data)\.\d{1,12}\.\d{8}\.[a-f0-9]{10}$/.test(D)) D = '';
+  var DR = /^data\./.test(D);   // 데이터복구 장비 QR → 복구 문구
+  if (DR) { document.title = '씨앤씨 데이터복구 접수'; document.querySelector('.hello h1').textContent = '데이터복구 접수'; $('go').textContent = '복구 접수하기'; $('sym').placeholder = '예: 외장하드가 인식되지 않아요'; $('eq').placeholder = '예: 삼성 외장하드 1TB'; }
   var team = '';
   function drawTeam() { $('team').innerHTML = TEAMS.map(function (t) { return '<button type="button" data-t="' + esc(t) + '" class="' + (t === team ? 'on' : '') + '" aria-pressed="' + (t === team) + '">' + esc(t) + '</button>'; }).join(''); }
   drawTeam();
@@ -119,13 +121,13 @@
       if (!d || !d.ok) { $('dev').innerHTML = ''; return; }
       if (d.team && TEAMS.indexOf(d.team) >= 0 && !team) { team = d.team; drawTeam(); }
       if (d.model && !$('eq').value) $('eq').value = d.model;
-      var h = '<div class="card dev"><div class="sec">이 장비</div><b>' + esc(d.model || d.team || '등록된 장비') + '</b>' + (d.sn ? '<span>S/N ' + esc(d.sn) + '</span>' : '');
+      var h = '<div class="card dev"><div class="sec">' + (DR ? '맡기셨던 장비' : '이 장비') + '</div><b>' + esc(d.model || d.team || '등록된 장비') + '</b>' + (d.sn ? '<span>S/N ' + esc(d.sn) + '</span>' : '');
       if (d.hist && d.hist.length) h += '<ul class="hist" aria-label="지난 수리 이력">' + d.hist.map(function (x, i) {
-        return '<li><div class="d">' + md(x.i) + ' 입고' + (x.o ? ' → ' + md(x.o) + ' 출고' : ' · 수리 중') + (i === 0 ? '<i>가장 최근</i>' : '') + '</div>' + (x.w ? '<div class="w">' + esc(x.w) + '</div>' : '') + '</li>'; }).join('') + '</ul>';
+        return '<li><div class="d">' + md(x.i) + (DR ? ' 접수' : ' 입고') + (x.o ? ' → ' + md(x.o) + (DR ? ' 발송' : ' 출고') : (DR ? ' · 복구 중' : ' · 수리 중')) + (i === 0 ? '<i>가장 최근</i>' : '') + '</div>' + (x.w ? '<div class="w">' + esc(x.w) + '</div>' : '') + '</li>'; }).join('') + '</ul>';
       $('dev').innerHTML = h + '</div>';
     }).catch(function () { $('dev').innerHTML = ''; });
   }
-  function fail(m) { $('err').textContent = m; var g = $('go'); g.disabled = false; g.textContent = '수리 접수하기'; }
+  function fail(m) { $('err').textContent = m; var g = $('go'); g.disabled = false; g.textContent = DR ? '복구 접수하기' : '수리 접수하기'; }
   function done(dup) {
     $('app').innerHTML = '<div class="card done"><span class="ck"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#00a76f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
       '<h2>접수됐어요</h2><p>담당자가 확인하고 연락드려요</p>' +
@@ -145,8 +147,8 @@
     var g = $('go'); g.disabled = true; g.textContent = '접수하는 중…'; $('err').textContent = '';
     fetch(API, { method: 'POST', body: JSON.stringify({ api: 'intake', team: team, co: co, tel: tel, eq: eq, sym: sym, src: SRC, hp: $('hp').value, d: D }) }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.ok) { if (d.k && /^[a-f0-9]{20}$/.test(d.k)) { location.href = 'track.html?k=' + d.k; return; } done(); return; }
-      fail((d && d.error === '입력 내용을 확인해 주세요' ? d.error : '접수하지 못했어요') + ' · 043-236-5114로 전화 주세요');
-    }).catch(function () { fail('접수하지 못했어요 · 043-236-5114로 전화 주세요'); });
+      fail((d && d.error === '입력 내용을 확인해 주세요' ? d.error : '접수하지 못했어요') + (DR ? ' · 080-236-5114로 전화 주세요' : ' · 043-236-5114로 전화 주세요'));
+    }).catch(function () { fail('접수하지 못했어요' + (DR ? ' · 080-236-5114로 전화 주세요' : ' · 043-236-5114로 전화 주세요')); });
   });
 })();
 </script>
