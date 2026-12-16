@@ -67,7 +67,8 @@ var foot=function(x){return x.t||(x.d?'No.'+x.d.split('.')[1]:'cncbiz.github.io/
 function cnt(){var v=parseInt(n.value,10);if(!(v>=1))v=1;if(v>50)v=50;n.value=v;return v;}
 var q0=parseInt(qs.get('n'),10);if(q0>=1&&q0<=50)n.value=q0;
 if(many.length){$('qtyBox').style.display='none';$('sub').textContent='출고한 장비 '+many.length+'대 · 장비마다 QR이 달라요 · 60×40mm';}
-if(L[0].d)$('cap').textContent='이 장비 전용 QR이에요 · 찍으면 지난 수리 이력과 접수 화면이 열려요';
+var DR=/^data\./.test(L[0].d||'');if(DR){document.querySelector('h1').textContent='QR 복구 접수 스티커';document.title='QR 복구 접수 스티커 인쇄 · 씨앤씨';}
+if(L[0].d)$('cap').textContent=DR?'이 장비 전용 QR이에요 · 찍으면 지난 접수 이력과 복구 접수 화면이 열려요':'이 장비 전용 QR이에요 · 찍으면 지난 수리 이력과 접수 화면이 열려요';
 $('mi').onclick=function(){n.value=Math.max(1,cnt()-1);};
 $('pl').onclick=function(){n.value=Math.min(50,cnt()+1);};
 // 스티커를 원하는 크기(가로 점 수)로 그림 — 글자는 글꼴로 바로 그려서 크기를 키워도 안 깨짐
@@ -77,9 +78,10 @@ function draw(cv,x,W,bw){var s=W/480,Hh=Math.round(320*s);cv.width=W;cv.height=H
  c.fillStyle='#000';for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
  var tx=264*s,mw=W-tx-14*s;c.textBaseline='alphabetic';
  var T=function(t,y,wt,sz,x0,w0){var f=sz*s;c.font=wt+' '+f+'px '+FF;var tw=c.measureText(t).width,lim=w0||mw;if(tw>lim){f=f*lim/tw;c.font=wt+' '+f+'px '+FF;}c.fillText(t,x0==null?tx:x0,y*s);};
- T('고장났나요?',68,bw?900:800,37);T('QR 찍고',112,bw?700:500,27);T('바로 수리 접수',148,bw?900:800,27);
+ var dr=/^data\./.test(x.d||'');
+ T(dr?'데이터가 안 열리나요?':'고장났나요?',68,bw?900:800,37);T('QR 찍고',112,bw?700:500,27);T(dr?'바로 복구 접수':'바로 수리 접수',148,bw?900:800,27);
  c.fillRect(tx,Math.round(170*s),mw,Math.max(2,Math.round(2*s)));
- T('전화 043-236-5114',206,bw?700:500,22);T('(주)씨앤씨',244,bw?900:800,27);
+ T(dr?'무료상담 080-236-5114':'전화 043-236-5114',206,bw?700:500,22);T('(주)씨앤씨',244,bw?900:800,27);
  T(foot(x),298,bw?700:500,17,22*s,W-44*s);return true;}
 function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
 fonts(function(){if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';});
