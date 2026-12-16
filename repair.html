@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>씨앤씨 수리 접수</title>
+<meta property="og:title" content="씨앤씨 수리 접수">
+<meta property="og:description" content="고장난 장비, 1분이면 접수돼요. 담당자가 바로 연락드려요">
+<meta property="og:image" content="https://cncbiz.github.io/og.png">
+<link rel="icon" href="favicon.png">
+<meta name="theme-color" content="#f2f4f7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --bg:#f2f4f7; --fg:#191f28; --sub:#4e5968; --mut:#8b95a1; --line:#e5e8eb; --card:#fff; --pri:#3182f6; --pri-bg:#e8f3ff; --ok:#00a76f; --ok-bg:#e5f8f1; --bad:#e5484d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; letter-spacing:-.01em; }
+  .wrap { max-width:520px; margin:0 auto; padding:0 16px calc(32px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; gap:8px; padding:calc(14px + env(safe-area-inset-top)) 2px 10px; }
+  header img { width:26px; height:26px; border-radius:7px; }
+  header b { font-size:16px; font-weight:800; }
+  .hello { padding:14px 2px 14px; }
+  .hello h1 { font-size:23px; font-weight:800; line-height:1.35; letter-spacing:-.02em; }
+  .hello p { font-size:14px; color:var(--sub); margin-top:4px; }
+  .card { background:var(--card); border-radius:20px; padding:18px 18px 16px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .sec { font-size:15px; font-weight:800; margin-bottom:10px; }
+  .lab { display:block; font-size:14px; font-weight:700; margin:16px 0 6px; }
+  .lab:first-child { margin-top:0; }
+  .lab em { font-style:normal; color:var(--bad); margin-left:2px; }
+  .lab small { font-weight:500; color:var(--mut); margin-left:4px; }
+  .inp { display:block; width:100%; border:1px solid var(--line); border-radius:12px; padding:13px 14px; font:inherit; font-size:16px; color:var(--fg); background:#fff; outline:none; }
+  .inp:focus { border-color:var(--pri); box-shadow:0 0 0 3px var(--pri-bg); }
+  textarea.inp { min-height:96px; resize:vertical; }
+  .hint { font-size:12.5px; color:var(--mut); margin-top:6px; }
+  .chips { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .chips button { border:1px solid var(--line); background:#fff; color:var(--fg); border-radius:12px; padding:12px 8px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .chips button.on { border-color:var(--pri); background:var(--pri-bg); color:var(--pri); font-weight:800; }
+  .agree { display:flex; align-items:flex-start; gap:10px; margin-top:18px; font-size:14px; cursor:pointer; }
+  .agree input { width:22px; height:22px; flex:0 0 22px; accent-color:var(--pri); margin-top:0; }
+  .agree a { color:var(--pri); }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .err { min-height:20px; font-size:13.5px; font-weight:600; color:var(--bad); margin-top:12px; }
+  .go { display:block; width:100%; height:54px; border:0; border-radius:14px; background:var(--pri); color:#fff; font:inherit; font-size:17px; font-weight:800; cursor:pointer; margin-top:6px; }
+  .go:disabled { opacity:.55; }
+  .calls { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
+  .calls a { background:var(--card); border-radius:16px; padding:12px 10px; text-align:center; text-decoration:none; color:var(--fg); font-size:13px; }
+  .calls a b { display:block; font-size:15.5px; color:var(--pri); margin-top:2px; }
+  .dev b { font-size:17px; font-weight:800; display:block; }
+  .dev span { font-size:13px; color:var(--mut); }
+  .hist { list-style:none; margin-top:12px; border-top:1px solid var(--line); }
+  .hist li { padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .hist li:last-child { border-bottom:0; padding-bottom:0; }
+  .hist .d { font-weight:700; }
+  .hist .d i { font-style:normal; font-weight:700; font-size:11.5px; color:var(--pri); background:var(--pri-bg); border-radius:6px; padding:1px 6px; margin-left:6px; }
+  .hist .w { color:var(--sub); margin-top:2px; word-break:keep-all; }
+  .done { text-align:center; padding:26px 18px 20px; }
+  .done .ck { width:56px; height:56px; border-radius:50%; background:var(--ok-bg); display:inline-flex; align-items:center; justify-content:center; }
+  .done h2 { font-size:21px; font-weight:800; margin-top:14px; }
+  .done p { font-size:14.5px; color:var(--sub); margin-top:6px; }
+  .addr { background:var(--bg); border-radius:14px; padding:14px; margin-top:16px; text-align:left; font-size:14.5px; line-height:1.6; }
+  .addr em { display:block; font-style:normal; font-size:12.5px; color:var(--mut); margin-bottom:2px; }
+  .copy { display:block; width:100%; height:48px; border:0; border-radius:12px; background:var(--pri-bg); color:var(--pri); font:inherit; font-size:15px; font-weight:800; cursor:pointer; margin-top:10px; }
+  .foot { text-align:center; font-size:12px; color:var(--mut); margin-top:20px; line-height:1.7; }
+  .skel { height:74px; border-radius:20px; background:linear-gradient(90deg, #e9ecef 25%, #f4f5f7 37%, #e9ecef 63%); background-size:400% 100%; animation:sk 1.4s ease infinite; margin-bottom:12px; }
+  @keyframes sk { 0% { background-position:100% 50%; } 100% { background-position:0 50%; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="mark.png" alt=""><b>씨앤씨</b></header>
+  <div id="app">
+    <div class="hello"><h1>수리 접수</h1><p>아래 내용을 남겨 주시면 담당자가 연락드려요 · 1분이면 끝나요</p></div>
+    <div id="dev"></div>
+    <form class="card" id="f" novalidate>
+      <span class="lab">장비 종류<em>*</em></span>
+      <div class="chips" id="team" role="group" aria-label="장비 종류"></div>
+      <label class="lab" for="co">업체명 또는 성함<em>*</em></label>
+      <input class="inp" id="co" maxlength="60" autocomplete="organization" placeholder="예: 한빛물류 / 김민수">
+      <label class="lab" for="tel">연락처<em>*</em></label>
+      <input class="inp" id="tel" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="010-0000-0000">
+      <label class="lab" for="eq">장비 모델<small>선택</small></label>
+      <input class="inp" id="eq" maxlength="80" autocomplete="off" placeholder="예: ZEBRA ZT411">
+      <div class="hint">장비 옆면·뒷면 스티커에 모델명이 있어요</div>
+      <label class="lab" for="sym">증상<em>*</em></label>
+      <textarea class="inp" id="sym" maxlength="500" placeholder="예: 인쇄할 때 세로 줄이 생겨요"></textarea>
+      <div class="hp" aria-hidden="true"><label for="hp">비워 두세요</label><input id="hp" tabindex="-1" autocomplete="off"></div>
+      <label class="agree"><input type="checkbox" id="ag"><span>개인정보 수집·이용에 동의해요 (필수)<br><a href="https://cncbiz.co.kr/doc/private" target="_blank" rel="noopener">내용 보기</a> · 수리 상담·접수에만 써요</span></label>
+      <div class="err" id="err" role="alert"></div>
+      <button type="submit" class="go" id="go">수리 접수하기</button>
+    </form>
+  </div>
+  <div class="calls">
+    <a href="tel:0432365114">장비 수리<b>043-236-5114</b></a>
+    <a href="tel:0802365114">데이터복구 무료상담<b>080-236-5114</b></a>
+  </div>
+  <div class="foot">© 씨앤씨 · 산업용 장비 수리 · 데이터복구 · <a href="https://cncbiz.co.kr/doc/private" target="_blank" rel="noopener" style="color:inherit">개인정보 처리방침</a></div>
+</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbw6Qsi7ZVZktH4xutPdGWHkYaM1u2nw6HGJDN3u8mBQVk0sbqBTpPliLXGwn20O_ix8/exec';
+  var TEAMS = ['라벨프린터', 'PDA·스캐너', '모니터·LCD', '산업용 장비', '데이터복구', '기타'];
+  var ADDR = '(28125) 충청북도 청주시 흥덕구 옥산면 과학산업4로 9 (주)씨앤씨 수리접수 080-236-5114';
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var qs; try { qs = new URLSearchParams(location.search); } catch (e) { qs = { get: function () { return null; } }; }
+  var SRC = String(qs.get('src') || 'qr').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'qr';
+  var D = String(qs.get('d') || ''); if (!/^(pda|lp|ind|data)\.\d{1,12}\.\d{8}\.[a-f0-9]{10}$/.test(D)) D = '';
+  var team = '';
+  function drawTeam() { $('team').innerHTML = TEAMS.map(function (t) { return '<button type="button" data-t="' + esc(t) + '" class="' + (t === team ? 'on' : '') + '" aria-pressed="' + (t === team) + '">' + esc(t) + '</button>'; }).join(''); }
+  drawTeam();
+  $('team').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; team = b.getAttribute('data-t'); drawTeam(); $('err').textContent = ''; });
+  var md = function (d) { return d ? Number(d.slice(0, 4)) + '. ' + Number(d.slice(5, 7)) + '. ' + Number(d.slice(8)) + '.' : ''; };
+  if (D) {
+    $('dev').innerHTML = '<div class="skel"></div>';
+    fetch(API + '?api=devhist&d=' + encodeURIComponent(D)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) { $('dev').innerHTML = ''; return; }
+      if (d.team && TEAMS.indexOf(d.team) >= 0 && !team) { team = d.team; drawTeam(); }
+      if (d.model && !$('eq').value) $('eq').value = d.model;
+      var h = '<div class="card dev"><div class="sec">이 장비</div><b>' + esc(d.model || d.team || '등록된 장비') + '</b>' + (d.sn ? '<span>S/N ' + esc(d.sn) + '</span>' : '');
+      if (d.hist && d.hist.length) h += '<ul class="hist" aria-label="지난 수리 이력">' + d.hist.map(function (x, i) {
+        return '<li><div class="d">' + md(x.i) + ' 입고' + (x.o ? ' → ' + md(x.o) + ' 출고' : ' · 수리 중') + (i === 0 ? '<i>가장 최근</i>' : '') + '</div>' + (x.w ? '<div class="w">' + esc(x.w) + '</div>' : '') + '</li>'; }).join('') + '</ul>';
+      $('dev').innerHTML = h + '</div>';
+    }).catch(function () { $('dev').innerHTML = ''; });
+  }
+  function fail(m) { $('err').textContent = m; var g = $('go'); g.disabled = false; g.textContent = '수리 접수하기'; }
+  function done(dup) {
+    $('app').innerHTML = '<div class="card done"><span class="ck"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#00a76f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+      '<h2>접수됐어요</h2><p>담당자가 확인하고 연락드려요</p>' +
+      '<div class="addr"><em>장비 보내실 곳 (택배)</em>' + esc(ADDR) + '</div><button type="button" class="copy" id="cp">주소 복사</button></div>';
+    $('cp').addEventListener('click', function () { var b = this, ok = function () { b.textContent = '복사했어요 ✓'; setTimeout(function () { b.textContent = '주소 복사'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ADDR).then(ok, function () { prompt('아래 주소를 복사해 주세요', ADDR); }); else prompt('아래 주소를 복사해 주세요', ADDR); });
+    window.scrollTo(0, 0);
+  }
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var co = $('co').value.trim(), tel = $('tel').value.replace(/[^0-9]/g, ''), eq = $('eq').value.trim(), sym = $('sym').value.trim();
+    if (!team) return fail('장비 종류를 골라 주세요');
+    if (co.length < 2) { $('co').focus(); return fail('업체명 또는 성함을 2자 이상 적어 주세요'); }
+    if (tel.length < 9) { $('tel').focus(); return fail('연락처를 확인해 주세요'); }
+    if (!sym) { $('sym').focus(); return fail('증상을 적어 주세요'); }
+    if (!$('ag').checked) return fail('개인정보 수집·이용에 동의해 주세요');
+    var g = $('go'); g.disabled = true; g.textContent = '접수하는 중…'; $('err').textContent = '';
+    fetch(API, { method: 'POST', body: JSON.stringify({ api: 'intake', team: team, co: co, tel: tel, eq: eq, sym: sym, src: SRC, hp: $('hp').value, d: D }) }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok) { if (d.k && /^[a-f0-9]{20}$/.test(d.k)) { location.href = 'track.html?k=' + d.k; return; } done(); return; }
+      fail((d && d.error === '입력 내용을 확인해 주세요' ? d.error : '접수하지 못했어요') + ' · 043-236-5114로 전화 주세요');
+    }).catch(function () { fail('접수하지 못했어요 · 043-236-5114로 전화 주세요'); });
+  });
+})();
+</script>
+</body>
+</html>
