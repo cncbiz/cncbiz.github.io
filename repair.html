@@ -149,10 +149,12 @@
     $('more').innerHTML = h + '</div>';
   }
   function drawRep(rep) {
-    var L = (rep || []).filter(function (x) { return x && x.n && /^[0-9]{9,12}$/.test(String(x.p || '')); }).slice(0, 2);
+    var L = (rep || []).filter(function (x) { return x && x.n; }).slice(0, 2);
     $('rep').innerHTML = L.length ? '<div class="sec2">담당자</div>' + L.map(function (x) {
+      var p = /^[0-9]{9,12}$/.test(String(x.p || '')) ? String(x.p) : '';   // 담당자 번호가 없으면 대표번호로 연결
       return '<div class="contact"><div>' + (DR ? '복구 담당' : '수리 담당 영업') + '<b>' + esc(x.n) + '</b></div>' +
-        '<a class="cbtn sms" href="sms:' + esc(x.p) + '">💬 문자</a><a class="cbtn call" href="tel:' + esc(x.p) + '">📞 전화</a></div>'; }).join('') : '';
+        (p ? '<a class="cbtn sms" href="sms:' + p + '">💬 문자</a><a class="cbtn call" href="tel:' + p + '">📞 전화</a>'
+           : '<a class="cbtn call" href="tel:' + (DR ? '0802365114' : '0432365114') + '">📞 대표번호로 전화</a>') + '</div>'; }).join('') : '';
   }
   function drawTeam() { $('team').innerHTML = TEAMS.map(function (t) { return '<button type="button" data-t="' + esc(t) + '" class="' + (t === team ? 'on' : '') + '" aria-pressed="' + (t === team) + '">' + esc(t) + '</button>'; }).join(''); }
   drawTeam(); drawMore();
