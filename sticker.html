@@ -98,14 +98,15 @@ function gfa(cv){var W=cv.width,Hh=cv.height,bpr=Math.ceil(W/8),d=cv.getContext(
  var tot=bpr*Hh;return '^GFA,'+tot+','+tot+','+bpr+','+o.join('');}
 // ✍️ 2026-12-22 글자 또렷하게 (203dpi ZD230 등): 글자는 3배 크기로 그린 뒤 프린터 점 크기로 줄이면서 1/3 이상 칠해진 점은 검게 → 획이 끊기거나 흐리지 않음
 //    QR은 그림이 아니라 프린터가 직접 찍는 QR(^BQ)로 → 칸이 칼같이 또렷 · 농도(^MD)·속도(^PR 2)도 함께
-function raster(x,W){var S3=3,big=document.createElement('canvas');big._noQr=true;if(!draw(big,x,W*S3,true))return null;
+function raster(x,W,S3,TH){S3=S3||3;TH=TH||200;var big=document.createElement('canvas');big._noQr=true;if(!draw(big,x,W*S3,true))return null;
  var H=Math.round(big.height/S3),BW=big.width,d=big.getContext('2d').getImageData(0,0,BW,big.height).data,bpr=Math.ceil(W/8),o=[];
  for(var y=0;y<H;y++){var row='';for(var b=0;b<bpr;b++){var v=0;for(var k=0;k<8;k++){var xx=b*8+k;if(xx>=W)continue;var sum=0,n=0;
   for(var yy=y*S3;yy<y*S3+S3;yy++)for(var x2=xx*S3;x2<xx*S3+S3;x2++){var i=(yy*BW+x2)*4;sum+=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;n++;}
-  if(sum/n<200)v|=(128>>k);}row+=HX[v>>4]+HX[v&15];}o.push(row);}
+  if(sum/n<TH)v|=(128>>k);}row+=HX[v>>4]+HX[v&15];}o.push(row);}
  var tot=bpr*H,g=big._qr;return{w:W,h:H,g:'^GFA,'+tot+','+tot+','+bpr+','+o.join(''),qr:{m:Math.max(1,Math.floor(g.m/S3)),ox:Math.round(g.ox/S3),oy:Math.round(g.oy/S3),k:g.k}};}
 // 일반 인쇄용: 회색 가장자리를 없애 흑백만 → 프린터 드라이버가 회색을 점으로 찍지 않게 (2026-12-22)
 function bw1(cv){try{var c=cv.getContext('2d'),im=c.getImageData(0,0,cv.width,cv.height),d=im.data;for(var i=0;i<d.length;i+=4){var g=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114,v=g<200?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}c.putImageData(im,0,0);}catch(e){}}
+window.__t={raster:function(s3,th){return raster(L[0],480,s3,th);},url:function(){return url(L[0]);}};
 function zpl(){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0;
  L.forEach(function(x){var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+='^XA^CI28^PW'+r.w+'^LL'+r.h+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2^FO0,0'+r.g+'^FS^FO'+q.ox+','+q.oy+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
