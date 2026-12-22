@@ -36,6 +36,9 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <label for="dpi" style="margin-top:14px">지브라 프린터 해상도</label>
 <select id="dpi" class="sel"><option value="203">203 dpi (8 dots/mm · 가장 흔함)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select>
 <div class="note">프린터 앞면·뒷면 라벨이나 설정 인쇄에 적혀 있어요 · 높을수록 글자가 또렷해요</div>
+<label for="dk" style="margin-top:14px">인쇄 농도</label>
+<select id="dk" class="sel"><option value="0">보통 (프린터 설정 그대로)</option><option value="6" selected>진하게 (추천 · 글자 또렷)</option><option value="12">아주 진하게 (그래도 흐릴 때)</option></select>
+<div class="note">진하게 + 천천히 인쇄해서 글자를 또렷하게 뽑아요 · 번지면 한 단계 낮춰 주세요</div>
 <button type="button" class="btn pri" id="zp">지브라 프린터로 인쇄 (ZPL 파일 받기)</button>
 <div class="note">받은 파일을 열면 바로 인쇄돼요 · 인쇄 도우미가 설치된 PC</div>
 <button type="button" class="btn sec" id="pp">일반 인쇄 창 열기</button>
@@ -75,7 +78,7 @@ $('pl').onclick=function(){n.value=Math.min(50,cnt()+1);};
 function draw(cv,x,W,bw){var s=W/480,Hh=Math.round(320*s);cv.width=W;cv.height=Hh;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,Hh);
  if(typeof qrcode!=='function')return false;
  var q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount(),box=222*s,m=Math.max(1,Math.floor(box/k)),side=k*m,ox=Math.round(22*s+(box-side)/2),oy=Math.round(34*s+(box-side)/2);
- c.fillStyle='#000';for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
+ cv._qr={k:k,m:m,ox:ox,oy:oy};c.fillStyle='#000';if(!cv._noQr)for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
  var tx=264*s,mw=W-tx-14*s;c.textBaseline='alphabetic';
  var T=function(t,y,wt,sz,x0,w0){var f=sz*s;c.font=wt+' '+f+'px '+FF;var tw=c.measureText(t).width,lim=w0||mw;if(tw>lim){f=f*lim/tw;c.font=wt+' '+f+'px '+FF;}c.fillText(t,x0==null?tx:x0,y*s);};
  var dr=/^data\./.test(x.d||'');
@@ -86,14 +89,24 @@ function draw(cv,x,W,bw){var s=W/480,Hh=Math.round(320*s);cv.width=W;cv.height=H
 function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
 fonts(function(){if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';});
 var DPI={'203':480,'300':708,'600':1416},dp=$('dpi');
-try{var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;}catch(e){}
+try{var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
+if($('dk'))$('dk').onchange=function(){try{localStorage.setItem('qr_dk',$('dk').value);}catch(e){}};
 dp.onchange=function(){try{localStorage.setItem('qr_dpi',dp.value);}catch(e){}};
 var HX='0123456789ABCDEF';
 function gfa(cv){var W=cv.width,Hh=cv.height,bpr=Math.ceil(W/8),d=cv.getContext('2d').getImageData(0,0,W,Hh).data,o=[],p=0;
  for(var y=0;y<Hh;y++){var row='';for(var b=0;b<bpr;b++){var v=0;for(var k=0;k<8;k++){var xx=b*8+k;if(xx<W){var i=(y*W+xx)*4;if(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114<140)v|=(128>>k);}}row+=HX[v>>4]+HX[v&15];}o.push(row);}
  var tot=bpr*Hh;return '^GFA,'+tot+','+tot+','+bpr+','+o.join('');}
-function zpl(){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,cv=document.createElement('canvas');
- L.forEach(function(x){if(!draw(cv,x,W,true)){ok=false;return;}z+='^XA^PW'+cv.width+'^LL'+cv.height+'^LH0,0^FO0,0'+gfa(cv)+'^FS^PQ'+c+'^XZ\n';});
+// ✍️ 2026-12-22 글자 또렷하게 (203dpi ZD230 등): 글자는 3배 크기로 그린 뒤 프린터 점 크기로 줄이면서 1/3 이상 칠해진 점은 검게 → 획이 끊기거나 흐리지 않음
+//    QR은 그림이 아니라 프린터가 직접 찍는 QR(^BQ)로 → 칸이 칼같이 또렷 · 농도(^MD)·속도(^PR 2)도 함께
+function raster(x,W){var S3=3,big=document.createElement('canvas');big._noQr=true;if(!draw(big,x,W*S3,true))return null;
+ var H=Math.round(big.height/S3),BW=big.width,d=big.getContext('2d').getImageData(0,0,BW,big.height).data,bpr=Math.ceil(W/8),o=[];
+ for(var y=0;y<H;y++){var row='';for(var b=0;b<bpr;b++){var v=0;for(var k=0;k<8;k++){var xx=b*8+k;if(xx>=W)continue;var sum=0,n=0;
+  for(var yy=y*S3;yy<y*S3+S3;yy++)for(var x2=xx*S3;x2<xx*S3+S3;x2++){var i=(yy*BW+x2)*4;sum+=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;n++;}
+  if(sum/n<170)v|=(128>>k);}row+=HX[v>>4]+HX[v&15];}o.push(row);}
+ var tot=bpr*H,g=big._qr;return{w:W,h:H,g:'^GFA,'+tot+','+tot+','+bpr+','+o.join(''),qr:{m:Math.max(1,Math.floor(g.m/S3)),ox:Math.round(g.ox/S3),oy:Math.round(g.oy/S3),k:g.k}};}
+function zpl(){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'6',10)||0;
+ L.forEach(function(x){var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
+  z+='^XA^CI28^PW'+r.w+'^LL'+r.h+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2^FO0,0'+r.g+'^FS^FO'+Math.max(0,q.ox-2*q.m)+','+Math.max(0,q.oy-2*q.m)+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi). 내려받은 파일을 열면 인쇄돼요.';}
