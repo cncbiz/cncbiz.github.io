@@ -28,13 +28,13 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 </style></head><body>
 <div class="wrap">
 <h1>QR 수리 접수 스티커</h1>
-<p class="sub" id="sub">출고하는 장비에 붙여 주세요 · <span class="szt">60×30mm</span></p>
+<p class="sub" id="sub">출고하는 장비에 붙여 주세요 · <span class="szt">40×30mm</span></p>
 <div class="card"><canvas class="pv" id="pv" width="1920" height="1280" aria-label="QR 수리 접수 스티커 미리보기"></canvas><div class="cap" id="cap">고객이 QR을 찍으면 수리 접수 페이지가 열려요</div></div>
 <div class="card">
 <div id="qtyBox"><label for="n">몇 장 뽑을까요?</label>
 <div class="qty"><button type="button" id="mi" aria-label="한 장 줄이기">−</button><input id="n" type="number" inputmode="numeric" min="1" max="50" value="1"><button type="button" id="pl" aria-label="한 장 늘리기">+</button><span style="color:#6b7684;font-size:14px">장</span></div></div>
 <label for="sz" style="margin-top:14px">라벨 크기</label>
-<div class="qty" style="gap:6px"><input id="sw" type="number" inputmode="numeric" min="20" max="110" value="60" aria-label="용지 가로 mm" style="width:80px"><span style="color:#6b7684">×</span><input id="sh" type="number" inputmode="numeric" min="15" max="110" value="30" aria-label="용지 세로 mm" style="width:80px"><span style="color:#6b7684;font-size:14px">mm (가로 × 세로)</span></div>
+<div class="qty" style="gap:6px"><input id="sw" type="number" inputmode="numeric" min="20" max="110" value="40" aria-label="용지 가로 mm" style="width:80px"><span style="color:#6b7684">×</span><input id="sh" type="number" inputmode="numeric" min="15" max="110" value="30" aria-label="용지 세로 mm" style="width:80px"><span style="color:#6b7684;font-size:14px">mm (가로 × 세로)</span></div>
 <div class="note">프린터에 들어간 라벨 용지 크기를 적으면 QR·글자 크기와 배치가 자동으로 맞춰져요 · 이 PC에 기억돼요</div>
 <label for="dpi" style="margin-top:14px">지브라 프린터 해상도</label>
 <select id="dpi" class="sel"><option value="203">203 dpi (8 dots/mm · 가장 흔함)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select>
@@ -46,7 +46,7 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <button type="button" class="btn sec" id="zp">ZPL 파일로 받기 (인쇄 도우미용)</button>
 <div class="note">받은 파일을 열면 바로 인쇄돼요 · 인쇄 도우미가 설치된 PC</div>
 <button type="button" class="btn sec" id="pp">일반 인쇄 창 열기</button>
-<div class="note">바텐더용·다른 라벨프린터는 이쪽 · 용지를 <span class="szt">60×30mm</span>, 여백 없음으로 맞춰 주세요</div>
+<div class="note">바텐더용·다른 라벨프린터는 이쪽 · 용지를 <span class="szt">40×30mm</span>, 여백 없음으로 맞춰 주세요</div>
 <div id="msg" role="status"></div>
 </div>
 <div class="card">
@@ -73,7 +73,7 @@ var url=function(x){return BASE+(x.d?'?d='+x.d:'');};
 var foot=function(x){return x.t||(x.d?'No.'+x.d.split('.')[1]:'cncbiz.github.io/repair.html');};
 function cnt(){var v=parseInt(n.value,10);if(!(v>=1))v=1;if(v>50)v=50;n.value=v;return v;}
 var q0=parseInt(qs.get('n'),10);if(q0>=1&&q0<=50)n.value=q0;
-if(many.length){$('qtyBox').style.display='none';$('sub').innerHTML='출고한 장비 '+many.length+'대 · 장비마다 QR이 달라요 · <span class="szt">60×30mm</span>';}
+if(many.length){$('qtyBox').style.display='none';$('sub').innerHTML='출고한 장비 '+many.length+'대 · 장비마다 QR이 달라요 · <span class="szt">40×30mm</span>';}
 var DR=/^data\./.test(L[0].d||'');if(DR){document.querySelector('h1').textContent='QR 복구 접수 스티커';document.title='QR 복구 접수 스티커 인쇄 · 씨앤씨';}
 if(L[0].d)$('cap').textContent=DR?'이 장비 전용 QR이에요 · 찍으면 지난 접수 이력과 복구 접수 화면이 열려요':'이 장비 전용 QR이에요 · 찍으면 지난 수리 이력과 접수 화면이 열려요';
 $('mi').onclick=function(){n.value=Math.max(1,cnt()-1);};
@@ -81,13 +81,14 @@ $('pl').onclick=function(){n.value=Math.min(50,cnt()+1);};
 // 스티커 배치 (가로 480 기준 단위) — 60×40mm / 60×30mm (2026-12-22 30mm 추가 · 기본)
 var LY={40:{h:320,qx:22,qy:34,qb:222,tx:264,rm:14,ln:170,it:[[68,'B',37],[112,'M',27],[148,'B',27],[206,'M',22],[244,'B',27],[298,'M',17,22,436]]},
  30:{h:240,qx:14,qy:20,qb:200,tx:232,rm:12,ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13,232,236]]}};
-function MM(){var w=parseInt(($('sw')||{}).value,10),h=parseInt(($('sh')||{}).value,10);if(!(w>=20&&w<=110))w=60;if(!(h>=15&&h<=110))h=30;return{w:w,h:h};}
+function MM(){var w=parseInt(($('sw')||{}).value,10),h=parseInt(($('sh')||{}).value,10);if(!(w>=20&&w<=110))w=40;if(!(h>=15&&h<=110))h=30;return{w:w,h:h};}
 function SZ(){var m=MM();return m.w+'×'+m.h;}
-function lines(x){var dr=/^data\./.test(x.d||'');return[dr?'데이터가 안 열리나요?':'고장났나요?','QR 찍고',dr?'바로 복구 접수':'바로 수리 접수',dr?'무료상담 080-236-5114':'전화 043-236-5114','(주)씨앤씨',foot(x)];}
+function cmp(){var m=MM();return m.w/m.h<1.7;}   // 40×30mm 같은 작은 라벨: 글자 짧게
+function lines(x){var dr=/^data\./.test(x.d||'');if(cmp())return[dr?'데이터 복구':'고장났나요?','QR 찍고',dr?'바로 접수':'바로 수리 접수',dr?'080-236-5114':'043-236-5114','(주)씨앤씨',''];return[dr?'데이터가 안 열리나요?':'고장났나요?','QR 찍고',dr?'바로 복구 접수':'바로 수리 접수',dr?'무료상담 080-236-5114':'전화 043-236-5114','(주)씨앤씨',foot(x)];}
 function geo(x,W){var mm=MM(),dm=W/mm.w,H=Math.round(mm.h*dm),u=H/240,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount();
- var qm=Math.round(0.5*dm),mar=Math.round(0.75*dm),box=Math.min(H-2*qm,Math.round(W*0.5)),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=qm,oy=Math.round((H-side)/2),tx=ox+side+Math.round(1.5*dm);   // 2026-12-22: QR 한 칸 크게 (여백 2mm→0.5mm)
+ var qm=Math.round(0.5*dm),mar=Math.round(0.75*dm),box=Math.min(H-2*qm,Math.round(W*(W/H<1.7?0.6:0.5))),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=qm,oy=Math.round((H-side)/2),tx=ox+side+Math.round(1.5*dm);   // 2026-12-22: QR 한 칸 크게 (여백 2mm→0.5mm)
  // 글자 줄: 세로 240 기준 위치·크기를 실제 세로에 맞춰 늘리고 줄임 · 가로가 모자라면 줄마다 자동으로 작게
- return{y:{ln:126,it:[[50,'B',33],[83,'M',23],[113,'B',24],[156,'M',19],[190,'B',26],[228,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
+ return{y:cmp()?{ln:148,it:[[56,'B',34],[96,'M',26],[130,'B',26],[188,'M',22],[226,'B',26],[0,'M',1]]}:{ln:126,it:[[50,'B',33],[83,'M',23],[113,'B',24],[156,'M',19],[190,'B',26],[228,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
 // 스티커를 원하는 크기(가로 점 수)로 그림 — 글자는 글꼴로 바로 그려서 크기를 키워도 안 깨짐
 function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,W),s=g.s,Hh=g.H;cv.width=W;cv.height=Hh;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,Hh);
  var k=g.k,m=g.m,ox=g.ox,oy=g.oy,q=g.q;cv._qr={k:k,m:m,ox:ox,oy:oy};c.fillStyle='#000';if(!cv._noQr)for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
@@ -97,9 +98,9 @@ function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,
  c.fillRect(tx,Math.round(g.y.ln*s),mw,Math.max(2,Math.round(2*s)));return true;}
 function szUI(){var m=MM();document.querySelectorAll('.szt').forEach(function(e){e.textContent=m.w+'×'+m.h+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:'+m.w+'mm '+m.h+'mm;margin:0}#pr img{width:'+m.w+'mm;height:'+m.h+'mm}}';}
 function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
-try{var w0=localStorage.getItem('qr_w'),h0=localStorage.getItem('qr_h');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
+try{var w0=localStorage.getItem('qr_w2'),h0=localStorage.getItem('qr_h2');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
 function pvDraw(){szUI();if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';}
-['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w',m.w);localStorage.setItem('qr_h',m.h);}catch(x){}fonts(pvDraw);};});
+['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w2',m.w);localStorage.setItem('qr_h2',m.h);}catch(x){}fonts(pvDraw);};});
 fonts(pvDraw);
 var DPI={'203':8,'300':12,'600':24},dp=$('dpi');   // 1mm당 점 수
 try{var tm0=localStorage.getItem('qr_tm');if(tm0&&$('tm'))$('tm').value=tm0;var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk2');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
