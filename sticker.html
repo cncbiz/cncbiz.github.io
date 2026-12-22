@@ -99,7 +99,7 @@ function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,
  c.fillRect(tx,Math.round(g.y.ln*s),mw,Math.max(2,Math.round(2*s)));return true;}
 function szUI(){var m=MM();document.querySelectorAll('.szt').forEach(function(e){e.textContent=m.w+'×'+m.h+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:'+m.w+'mm '+m.h+'mm;margin:0}#pr img{width:'+m.w+'mm;height:'+m.h+'mm}}';}
 // ✍️ 2026-12-22 글자 선명도: 고정 문구는 나눔고딕(힌팅) 흑백 글자를 미리 점 단위로 만들어 둔 것(fonts/txt.json)을 그대로 찍음 → 203dpi에서 획이 고르고 또렷 · 없는 크기·문구만 글꼴로 그림
-var SP=null,SPP=fetch('fonts/txt.json?v=1').then(function(r){return r.json();}).then(function(j){SP=j;},function(){});
+var SP=null,SPP=fetch('fonts/txt.json?v=2').then(function(r){return r.json();}).then(function(j){SP=j;},function(){});
 function blit(c,e,x,y){var b=e._b;if(!b){var s2=atob(e[3]);b=e._b=new Uint8Array(s2.length);for(var i=0;i<s2.length;i++)b[i]=s2.charCodeAt(i);}var w=e[0],h=e[1],bpr=(w+7)>>3;c.fillStyle='#000';
  for(var yy=0;yy<h;yy++){var run=-1;for(var xx=0;xx<=w;xx++){var on=xx<w&&(b[yy*bpr+(xx>>3)]&(128>>(xx&7)));if(on&&run<0)run=xx;else if(!on&&run>=0){c.fillRect(x+run,y+yy,xx-run,1);run=-1;}}}}
 function fonts(f){var f0=f;f=function(){SPP.then(f0,f0);};var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
