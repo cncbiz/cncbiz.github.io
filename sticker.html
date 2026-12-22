@@ -42,10 +42,8 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <label for="dk" style="margin-top:14px">인쇄 농도</label>
 <select id="dk" class="sel"><option value="0" selected>보통 (추천 · 배경 점 없음)</option><option value="3">조금 진하게</option><option value="6">진하게 (배경에 점이 생길 수 있음)</option></select>
 <div class="note">글자는 굵게 그려서 보내고 천천히 인쇄해요 · 배경에 점이 찍히면 「보통」으로 두세요</div>
-<div id="bpBox" style="margin-top:6px"><label for="bpSel">지브라 프린터 <small style="font-weight:500;color:#6b7684">ZDesigner · Zebra Browser Print로 바로 인쇄</small></label><select id="bpSel" class="sel"><option value="">프린터 찾는 중…</option></select><label for="tm" style="margin-top:10px">글자 찍는 방식</label><select id="tm" class="sel"><option value="f">프린터 글꼴 (가장 또렷 · 한글 글꼴을 같이 보냄)</option><option value="b">그림 글자 (어떤 프린터든 찍힘)</option></select>
-<button type="button" class="btn pri" id="bpGo">🖨 프린터로 바로 인쇄</button><div class="note" id="bpNote"></div></div>
+<div id="bpBox" style="margin-top:6px"><label for="bpSel">지브라 프린터 <small style="font-weight:500;color:#6b7684">ZDesigner · Zebra Browser Print로 바로 인쇄</small></label><select id="bpSel" class="sel"><option value="">프린터 찾는 중…</option></select><button type="button" class="btn pri" id="bpGo">🖨 프린터로 바로 인쇄</button><div class="note" id="bpNote"></div></div>
 <button type="button" class="btn sec" id="zp">ZPL 파일로 받기 (인쇄 도우미용)</button>
-<button type="button" class="lnk" id="dg">🔍 프린터 시험 라벨 (글자가 안 나올 때 · 어떤 방식이 찍히는지 확인)</button>
 <div class="note">받은 파일을 열면 바로 인쇄돼요 · 인쇄 도우미가 설치된 PC</div>
 <button type="button" class="btn sec" id="pp">일반 인쇄 창 열기</button>
 <div class="note">바텐더용·다른 라벨프린터는 이쪽 · 용지를 <span class="szt">60×30mm</span>, 여백 없음으로 맞춰 주세요</div>
@@ -138,16 +136,16 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  z+='^FO'+tx+','+Math.round(g.y.ln*s)+'^GB'+mw+','+th+','+th+'^FS';
  z+='^FO'+g.ox+','+Math.max(0,g.oy-Math.round(10*g.s))+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
  return{w:W,h:g.H,z:z};}
-function zplMake(done){kfLoad(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
- L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok&&(($('tm')||{}).value||'f')==='f'?nat(x,W):null;
+// 2026-12-22 16:03 사용자 요청: 글꼴 지정·글꼴 보내기 없이 「출력 명령어만」 → 글자는 그림 한 장(^GFA), QR은 ^BQ, ~DY·^A@·^CI28 안 씀
+function zplMake(done){(function(cb){cb(false);})(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
+ L.forEach(function(x){var head='^XA^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
- if(used)z='~DYR:'+KF.B.n+',A,T,'+KF.B.len+',,'+KF.B.hex+'\n~DYR:'+KF.M.n+',A,T,'+KF.M.len+',,'+KF.M.hex+'\n'+z;
  done(z,{n:many.length||c,used:used});});}
 function zpl(){zplMake(function(z,i){var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+SZ().replace('×','x')+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+i.n+'장 · '+dp.value+'dpi'+(i.used?' · 프린터 글꼴':' · 그림 글자')+'). 내려받은 파일을 열면 인쇄돼요.';});}
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+i.n+'장 · '+dp.value+'dpi'+'). 내려받은 파일을 열면 인쇄돼요.';});}
 $('zp').onclick=function(){fonts(zpl);};
 // 🖨 Zebra Browser Print (2026-12-22): PC에 설치된 지브라 무료 프로그램이 ZDesigner 프린터로 ZPL을 바로 보냄 (http://127.0.0.1:9100 · 없으면 https 9101)
 var BP={base:'',list:[]};
@@ -166,7 +164,7 @@ function bpFind(){var sel=$('bpSel'),note=$('bpNote');
 $('bpSel').onchange=function(){var d=BP.list[Number($('bpSel').value)];try{if(d)localStorage.setItem('qr_bp',d.uid);}catch(e){}};
 $('bpGo').onclick=function(){var d=BP.list[Number($('bpSel').value)];if(!d){bpFind();msg.textContent='프린터를 다시 찾고 있어요. 그래도 안 되면 「ZPL 파일로 받기」를 써 주세요.';return;}
  var b=$('bpGo');b.disabled=true;msg.textContent='프린터로 보내는 중…';
- fonts(function(){zplMake(function(z,i){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){b.disabled=false;msg.textContent='✓ '+String(d.name||'프린터')+'로 보냈어요 ('+i.n+'장 · '+dp.value+'dpi'+(i.used?' · 프린터 글꼴':' · 그림 글자')+')';},
+ fonts(function(){zplMake(function(z,i){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){b.disabled=false;msg.textContent='✓ '+String(d.name||'프린터')+'로 보냈어요 ('+i.n+'장 · '+dp.value+'dpi'+')';},
   function(e){b.disabled=false;msg.textContent='보내지 못했어요 ('+e.message+'). Zebra Browser Print가 켜져 있는지 확인하거나 「ZPL 파일로 받기」를 써 주세요.';});});});};
 // 🔍 시험 라벨: 한 장에 4가지 방식 → 어떤 줄이 찍히는지로 원인 확인
 function dgMake(done){kfLoad(function(){var W=Math.round(MM().w*(DPI[dp.value]||8)),H=Math.round(MM().h*(DPI[dp.value]||8)),u=H/240,f=Math.round(26*u),z='';
@@ -177,7 +175,7 @@ function dgMake(done){kfLoad(function(){var W=Math.round(MM().w*(DPI[dp.value]||
  z+='^FT'+Math.round(16*u)+','+y(1)+'^A@N,'+f+','+f+',R:'+KF.B.n+'.TTF^FD2 나눔 한글 OK^FS';
  z+='^FT'+Math.round(16*u)+','+y(2)+'^A@N,'+f+','+f+',R:'+KF0.n+'.TTF^FD3 노토 한글 OK^FS';
  z+='^FO0,'+(y(3)-Math.round(28*u))+gfa(cv)+'^FS^PQ1^XZ\n';done(z);},[KF0]);}
-$('dg').onclick=function(){fonts(function(){dgMake(function(z){var d=BP.list[Number(($('bpSel')||{}).value)];
+var dgOff=function(){fonts(function(){dgMake(function(z){var d=BP.list[Number(($('bpSel')||{}).value)];
  var save=function(){var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-test-'+SZ().replace('×','x')+'.zpl';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);};
  var tell='찍힌 줄 번호(1~4)를 알려 주세요 · 1=프린터 기본 글꼴, 2=나눔 한글, 3=노토 한글, 4=그림 한글';
  if(d){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){msg.textContent='시험 라벨을 보냈어요. '+tell;},function(){save();msg.textContent='시험 라벨 파일을 받았어요. 열어서 인쇄하고 '+tell;});}else{save();msg.textContent='시험 라벨 파일을 받았어요. 열어서 인쇄하고 '+tell;}});});};
