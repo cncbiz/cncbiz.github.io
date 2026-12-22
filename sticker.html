@@ -106,7 +106,7 @@ function raster(x,W){var S3=3,big=document.createElement('canvas');big._noQr=tru
  var tot=bpr*H,g=big._qr;return{w:W,h:H,g:'^GFA,'+tot+','+tot+','+bpr+','+o.join(''),qr:{m:Math.max(1,Math.floor(g.m/S3)),ox:Math.round(g.ox/S3),oy:Math.round(g.oy/S3),k:g.k}};}
 function zpl(){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'6',10)||0;
  L.forEach(function(x){var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
-  z+='^XA^CI28^PW'+r.w+'^LL'+r.h+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2^FO0,0'+r.g+'^FS^FO'+Math.max(0,q.ox-2*q.m)+','+Math.max(0,q.oy-2*q.m)+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
+  z+='^XA^CI28^PW'+r.w+'^LL'+r.h+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2^FO0,0'+r.g+'^FS^FO'+q.ox+','+q.oy+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi). 내려받은 파일을 열면 인쇄돼요.';}
