@@ -42,8 +42,10 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <label for="dk" style="margin-top:14px">인쇄 농도</label>
 <select id="dk" class="sel"><option value="0" selected>보통 (추천 · 배경 점 없음)</option><option value="3">조금 진하게</option><option value="6">진하게 (배경에 점이 생길 수 있음)</option></select>
 <div class="note">글자는 굵게 그려서 보내고 천천히 인쇄해요 · 배경에 점이 찍히면 「보통」으로 두세요</div>
-<div id="bpBox" style="margin-top:6px"><label for="bpSel">지브라 프린터 <small style="font-weight:500;color:#6b7684">ZDesigner · Zebra Browser Print로 바로 인쇄</small></label><select id="bpSel" class="sel"><option value="">프린터 찾는 중…</option></select><button type="button" class="btn pri" id="bpGo">🖨 프린터로 바로 인쇄</button><div class="note" id="bpNote"></div></div>
+<div id="bpBox" style="margin-top:6px"><label for="bpSel">지브라 프린터 <small style="font-weight:500;color:#6b7684">ZDesigner · Zebra Browser Print로 바로 인쇄</small></label><select id="bpSel" class="sel"><option value="">프린터 찾는 중…</option></select><label for="tm" style="margin-top:10px">글자 찍는 방식</label><select id="tm" class="sel"><option value="f">프린터 글꼴 (가장 또렷 · 한글 글꼴을 같이 보냄)</option><option value="b">그림 글자 (어떤 프린터든 찍힘)</option></select>
+<button type="button" class="btn pri" id="bpGo">🖨 프린터로 바로 인쇄</button><div class="note" id="bpNote"></div></div>
 <button type="button" class="btn sec" id="zp">ZPL 파일로 받기 (인쇄 도우미용)</button>
+<button type="button" class="lnk" id="dg">🔍 프린터 시험 라벨 (글자가 안 나올 때 · 어떤 방식이 찍히는지 확인)</button>
 <div class="note">받은 파일을 열면 바로 인쇄돼요 · 인쇄 도우미가 설치된 PC</div>
 <button type="button" class="btn sec" id="pp">일반 인쇄 창 열기</button>
 <div class="note">바텐더용·다른 라벨프린터는 이쪽 · 용지를 <span class="szt">60×30mm</span>, 여백 없음으로 맞춰 주세요</div>
@@ -102,7 +104,8 @@ function pvDraw(){szUI();if(!draw($('pv'),L[0],1920,false))msg.textContent='미�
 ['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w',m.w);localStorage.setItem('qr_h',m.h);}catch(x){}fonts(pvDraw);};});
 fonts(pvDraw);
 var DPI={'203':8,'300':12,'600':24},dp=$('dpi');   // 1mm당 점 수
-try{var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk2');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
+try{var tm0=localStorage.getItem('qr_tm');if(tm0&&$('tm'))$('tm').value=tm0;var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk2');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
+if($('tm'))$('tm').onchange=function(){try{localStorage.setItem('qr_tm',$('tm').value);}catch(e){}};
 if($('dk'))$('dk').onchange=function(){try{localStorage.setItem('qr_dk2',$('dk').value);}catch(e){}};
 dp.onchange=function(){try{localStorage.setItem('qr_dpi',dp.value);}catch(e){}};
 var HX='0123456789ABCDEF';
@@ -121,8 +124,9 @@ function raster(x,W,S3,TH){S3=S3||1;TH=TH||150;var big=document.createElement('c
 function bw1(cv){try{var c=cv.getContext('2d'),im=c.getImageData(0,0,cv.width,cv.height),d=im.data;for(var i=0;i<d.length;i+=4){var g=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114,v=g<200?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}c.putImageData(im,0,0);}catch(e){}}
 // 🔤 2026-12-22: 글자를 그림이 아니라 「프린터가 직접 쓰는 글자」로 — 한글 글꼴(Noto Sans KR, 스티커에 쓰는 글자만 담은 15KB)을
 //    인쇄할 때마다 프린터 임시 메모리(R:)에 같이 보내고 ^A@로 씀 → 203dpi에서도 프린터 글꼴처럼 또렷 · 글꼴에 없는 글자가 있는 라벨만 예전 그림 방식
-var KF={B:{n:'CNCB',u:'fonts/cnc-ko-black.ttf'},M:{n:'CNCM',u:'fonts/cnc-ko-bold.ttf'}},KOK='고장났나요? QR 찍고 바로 수리 접수 전화 (주)씨앤씨 데이터가 안 열리나요 복구 무료상담 No.';
-function kfLoad(done){var ks=Object.keys(KF),n=ks.length,bad=false;ks.forEach(function(k){var f=KF[k];if(f.hex){if(--n===0)done(!bad);return;}
+// 2026-12-22 오후: 실제 ZD230에서 Noto(CFF→TrueType 변환) 글꼴은 글자가 안 찍힘 → 원래 TrueType인 나눔고딕(힌팅 포함)으로 교체
+var KF={B:{n:'NGXB',u:'fonts/nanum-xb.ttf'},M:{n:'NGB',u:'fonts/nanum-b.ttf'}},KF0={n:'CNCB',u:'fonts/cnc-ko-black.ttf'},KOK='고장났나요? QR 찍고 바로 수리 접수 전화 (주)씨앤씨 데이터가 안 열리나요 복구 무료상담 No. 시험 글꼴 프린터 그림 방식 한글 나눔 노토 내장';
+function kfLoad(done,extra){var fl=Object.keys(KF).map(function(k){return KF[k];}).concat(extra||[]),n=fl.length,bad=false;fl.forEach(function(f){if(f.hex){if(--n===0)done(!bad);return;}
  fetch(f.u+'?v=1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){var u=new Uint8Array(b),h=[];for(var i=0;i<u.length;i++)h.push(HX[u[i]>>4]+HX[u[i]&15]);f.hex=h.join('');f.len=u.length;
   try{var ff=new FontFace(f.n,b);document.fonts.add(ff);return ff.load();}catch(e){}}).then(function(){if(--n===0)done(!bad);},function(){bad=true;if(--n===0)done(false);});});}
 function kcov(t){for(var i=0;i<t.length;i++){var ch=t.charAt(i),c=ch.charCodeAt(0);if(c>=32&&c<127)continue;if(KOK.indexOf(ch)<0)return false;}return true;}
@@ -135,7 +139,7 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  z+='^FO'+g.ox+','+Math.max(0,g.oy-Math.round(10*g.s))+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
  return{w:W,h:g.H,z:z};}
 function zplMake(done){kfLoad(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
- L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok?nat(x,W):null;
+ L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok&&(($('tm')||{}).value||'f')==='f'?nat(x,W):null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
@@ -164,6 +168,19 @@ $('bpGo').onclick=function(){var d=BP.list[Number($('bpSel').value)];if(!d){bpFi
  var b=$('bpGo');b.disabled=true;msg.textContent='프린터로 보내는 중…';
  fonts(function(){zplMake(function(z,i){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){b.disabled=false;msg.textContent='✓ '+String(d.name||'프린터')+'로 보냈어요 ('+i.n+'장 · '+dp.value+'dpi'+(i.used?' · 프린터 글꼴':' · 그림 글자')+')';},
   function(e){b.disabled=false;msg.textContent='보내지 못했어요 ('+e.message+'). Zebra Browser Print가 켜져 있는지 확인하거나 「ZPL 파일로 받기」를 써 주세요.';});});});};
+// 🔍 시험 라벨: 한 장에 4가지 방식 → 어떤 줄이 찍히는지로 원인 확인
+function dgMake(done){kfLoad(function(){var W=Math.round(MM().w*(DPI[dp.value]||8)),H=Math.round(MM().h*(DPI[dp.value]||8)),u=H/240,f=Math.round(26*u),z='';
+ [KF.B,KF0].forEach(function(k){if(k.hex)z+='~DYR:'+k.n+',A,T,'+k.len+',,'+k.hex+'\n';});
+ var y=function(i){return Math.round((44+i*50)*u);},cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(36*u);var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';c.font='800 '+f+'px '+FF;c.textBaseline='alphabetic';c.fillText('4 그림 한글 OK',Math.round(16*u),Math.round(28*u));
+ z+='^XA^CI28^PW'+W+'^LL'+H+'^LH0,0^PR2,2,2';
+ z+='^FT'+Math.round(16*u)+','+y(0)+'^A0N,'+f+','+f+'^FD1 BUILT-IN FONT OK^FS';
+ z+='^FT'+Math.round(16*u)+','+y(1)+'^A@N,'+f+','+f+',R:'+KF.B.n+'.TTF^FD2 나눔 한글 OK^FS';
+ z+='^FT'+Math.round(16*u)+','+y(2)+'^A@N,'+f+','+f+',R:'+KF0.n+'.TTF^FD3 노토 한글 OK^FS';
+ z+='^FO0,'+(y(3)-Math.round(28*u))+gfa(cv)+'^FS^PQ1^XZ\n';done(z);},[KF0]);}
+$('dg').onclick=function(){fonts(function(){dgMake(function(z){var d=BP.list[Number(($('bpSel')||{}).value)];
+ var save=function(){var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-test-'+SZ().replace('×','x')+'.zpl';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);};
+ var tell='찍힌 줄 번호(1~4)를 알려 주세요 · 1=프린터 기본 글꼴, 2=나눔 한글, 3=노토 한글, 4=그림 한글';
+ if(d){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){msg.textContent='시험 라벨을 보냈어요. '+tell;},function(){save();msg.textContent='시험 라벨 파일을 받았어요. 열어서 인쇄하고 '+tell;});}else{save();msg.textContent='시험 라벨 파일을 받았어요. 열어서 인쇄하고 '+tell;}});});};
 bpFind();
 $('pp').onclick=function(){fonts(function(){var c=many.length?1:cnt(),p=$('pr'),h='',ok=true;L.forEach(function(x){var cv=document.createElement('canvas');if(!draw(cv,x,1920,true))ok=false;bw1(cv);var u=cv.toDataURL('image/png');for(var i=0;i<c;i++)h+='<img src="'+u+'" alt="">';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}p.innerHTML=h;setTimeout(function(){window.print();},200);});};
