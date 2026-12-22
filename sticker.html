@@ -34,7 +34,8 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <div id="qtyBox"><label for="n">몇 장 뽑을까요?</label>
 <div class="qty"><button type="button" id="mi" aria-label="한 장 줄이기">−</button><input id="n" type="number" inputmode="numeric" min="1" max="50" value="1"><button type="button" id="pl" aria-label="한 장 늘리기">+</button><span style="color:#6b7684;font-size:14px">장</span></div></div>
 <label for="sz" style="margin-top:14px">라벨 크기</label>
-<select id="sz" class="sel"><option value="30" selected>60×30mm</option><option value="40">60×40mm</option></select>
+<div class="qty" style="gap:6px"><input id="sw" type="number" inputmode="numeric" min="20" max="110" value="60" aria-label="용지 가로 mm" style="width:80px"><span style="color:#6b7684">×</span><input id="sh" type="number" inputmode="numeric" min="15" max="110" value="30" aria-label="용지 세로 mm" style="width:80px"><span style="color:#6b7684;font-size:14px">mm (가로 × 세로)</span></div>
+<div class="note">프린터에 들어간 라벨 용지 크기를 적으면 QR·글자 크기와 배치가 자동으로 맞춰져요 · 이 PC에 기억돼요</div>
 <label for="dpi" style="margin-top:14px">지브라 프린터 해상도</label>
 <select id="dpi" class="sel"><option value="203">203 dpi (8 dots/mm · 가장 흔함)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select>
 <div class="note">프린터 앞면·뒷면 라벨이나 설정 인쇄에 적혀 있어요 · 높을수록 글자가 또렷해요</div>
@@ -79,10 +80,13 @@ $('pl').onclick=function(){n.value=Math.min(50,cnt()+1);};
 // 스티커 배치 (가로 480 기준 단위) — 60×40mm / 60×30mm (2026-12-22 30mm 추가 · 기본)
 var LY={40:{h:320,qx:22,qy:34,qb:222,tx:264,rm:14,ln:170,it:[[68,'B',37],[112,'M',27],[148,'B',27],[206,'M',22],[244,'B',27],[298,'M',17,22,436]]},
  30:{h:240,qx:14,qy:20,qb:200,tx:232,rm:12,ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13,232,236]]}};
-function SZ(){var v=($('sz')||{}).value;return LY[v]?v:'30';}
+function MM(){var w=parseInt(($('sw')||{}).value,10),h=parseInt(($('sh')||{}).value,10);if(!(w>=20&&w<=110))w=60;if(!(h>=15&&h<=110))h=30;return{w:w,h:h};}
+function SZ(){var m=MM();return m.w+'×'+m.h;}
 function lines(x){var dr=/^data\./.test(x.d||'');return[dr?'데이터가 안 열리나요?':'고장났나요?','QR 찍고',dr?'바로 복구 접수':'바로 수리 접수',dr?'무료상담 080-236-5114':'전화 043-236-5114','(주)씨앤씨',foot(x)];}
-function geo(x,W){var y=LY[SZ()],s=W/480,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount(),box=y.qb*s,m=Math.max(1,Math.floor(box/k)),side=k*m;
- return{y:y,s:s,q:q,k:k,m:m,ox:Math.round(y.qx*s+(box-side)/2),oy:Math.round(y.qy*s+(box-side)/2),H:Math.round(y.h*s),tx:Math.round(y.tx*s),mw:Math.round(W-y.tx*s-y.rm*s)};}
+function geo(x,W){var mm=MM(),dm=W/mm.w,H=Math.round(mm.h*dm),u=H/240,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount();
+ var mar=Math.round(2*dm),box=Math.min(H-2*mar,Math.round(W*0.46)),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=mar,oy=Math.round((H-side)/2),tx=ox+side+Math.round(2.5*dm);
+ // 글자 줄: 세로 240 기준 위치·크기를 실제 세로에 맞춰 늘리고 줄임 · 가로가 모자라면 줄마다 자동으로 작게
+ return{y:{ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
 // 스티커를 원하는 크기(가로 점 수)로 그림 — 글자는 글꼴로 바로 그려서 크기를 키워도 안 깨짐
 function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,W),s=g.s,Hh=g.H;cv.width=W;cv.height=Hh;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,Hh);
  var k=g.k,m=g.m,ox=g.ox,oy=g.oy,q=g.q;cv._qr={k:k,m:m,ox:ox,oy:oy};c.fillStyle='#000';if(!cv._noQr)for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
@@ -90,13 +94,13 @@ function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,
  var T=function(t,y,wt,sz,x0,w0){var f=sz*s;c.font=wt+' '+f+'px '+FF;var tw=c.measureText(t).width,lim=w0||mw;if(tw>lim){f=f*lim/tw;c.font=wt+' '+f+'px '+FF;}c.fillText(t,x0==null?tx:x0,y*s);};
  var tl=lines(x);g.y.it.forEach(function(a,i){T(tl[i],a[0],a[1]==='B'?(bw?900:800):(bw?700:500),a[2],a[3]==null?null:a[3]*s,a[4]==null?null:a[4]*s);});
  c.fillRect(tx,Math.round(g.y.ln*s),mw,Math.max(2,Math.round(2*s)));return true;}
-function szUI(){var v=SZ();document.querySelectorAll('.szt').forEach(function(e){e.textContent='60×'+v+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:60mm '+v+'mm;margin:0}#pr img{height:'+v+'mm}}';}
+function szUI(){var m=MM();document.querySelectorAll('.szt').forEach(function(e){e.textContent=m.w+'×'+m.h+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:'+m.w+'mm '+m.h+'mm;margin:0}#pr img{width:'+m.w+'mm;height:'+m.h+'mm}}';}
 function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
-try{var sz0=localStorage.getItem('qr_sz');if(LY[sz0]&&$('sz'))$('sz').value=sz0;}catch(e){}
+try{var w0=localStorage.getItem('qr_w'),h0=localStorage.getItem('qr_h');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
 function pvDraw(){szUI();if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';}
-if($('sz'))$('sz').onchange=function(){try{localStorage.setItem('qr_sz',$('sz').value);}catch(e){}fonts(pvDraw);};
+['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w',m.w);localStorage.setItem('qr_h',m.h);}catch(x){}fonts(pvDraw);};});
 fonts(pvDraw);
-var DPI={'203':480,'300':708,'600':1416},dp=$('dpi');
+var DPI={'203':8,'300':12,'600':24},dp=$('dpi');   // 1mm당 점 수
 try{var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk2');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
 if($('dk'))$('dk').onchange=function(){try{localStorage.setItem('qr_dk2',$('dk').value);}catch(e){}};
 dp.onchange=function(){try{localStorage.setItem('qr_dpi',dp.value);}catch(e){}};
@@ -129,14 +133,14 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  z+='^FO'+tx+','+Math.round(g.y.ln*s)+'^GB'+mw+','+th+','+th+'^FS';
  z+='^FO'+g.ox+','+Math.max(0,g.oy-Math.round(10*g.s))+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
  return{w:W,h:g.H,z:z};}
-function zpl(){kfLoad(function(fok){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
+function zpl(){kfLoad(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
  L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok?nat(x,W):null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  if(used)z='~DYR:'+KF.B.n+',A,T,'+KF.B.len+',,'+KF.B.hex+'\n~DYR:'+KF.M.n+',A,T,'+KF.M.len+',,'+KF.M.hex+'\n'+z;
- var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-60x'+SZ()+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
+ var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+SZ().replace('×','x')+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi'+(used?' · 프린터 글꼴':' · 그림 글자')+'). 내려받은 파일을 열면 인쇄돼요.';});}
 $('zp').onclick=function(){fonts(zpl);};
 $('pp').onclick=function(){fonts(function(){var c=many.length?1:cnt(),p=$('pr'),h='',ok=true;L.forEach(function(x){var cv=document.createElement('canvas');if(!draw(cv,x,1920,true))ok=false;bw1(cv);var u=cv.toDataURL('image/png');for(var i=0;i<c;i++)h+='<img src="'+u+'" alt="">';});
