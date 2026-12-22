@@ -106,12 +106,31 @@ function raster(x,W,S3,TH){S3=S3||1;TH=TH||150;var big=document.createElement('c
  var tot=bpr*H,g=big._qr;return{w:W,h:H,g:'^GFA,'+tot+','+tot+','+bpr+','+o.join(''),qr:{m:Math.max(1,Math.floor(g.m/S3)),ox:Math.round(g.ox/S3),oy:Math.round(g.oy/S3),k:g.k}};}
 // 일반 인쇄용: 회색 가장자리를 없애 흑백만 → 프린터 드라이버가 회색을 점으로 찍지 않게 (2026-12-22)
 function bw1(cv){try{var c=cv.getContext('2d'),im=c.getImageData(0,0,cv.width,cv.height),d=im.data;for(var i=0;i<d.length;i+=4){var g=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114,v=g<200?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}c.putImageData(im,0,0);}catch(e){}}
-function zpl(){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0;
- L.forEach(function(x){var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
-  z+='^XA^CI28^PW'+r.w+'^LL'+r.h+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2^FO0,0'+r.g+'^FS^FO'+q.ox+','+q.oy+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
+// 🔤 2026-12-22: 글자를 그림이 아니라 「프린터가 직접 쓰는 글자」로 — 한글 글꼴(Noto Sans KR, 스티커에 쓰는 글자만 담은 15KB)을
+//    인쇄할 때마다 프린터 임시 메모리(R:)에 같이 보내고 ^A@로 씀 → 203dpi에서도 프린터 글꼴처럼 또렷 · 글꼴에 없는 글자가 있는 라벨만 예전 그림 방식
+var KF={B:{n:'CNCB',u:'fonts/cnc-ko-black.ttf'},M:{n:'CNCM',u:'fonts/cnc-ko-bold.ttf'}},KOK='고장났나요? QR 찍고 바로 수리 접수 전화 (주)씨앤씨 데이터가 안 열리나요 복구 무료상담 No.';
+function kfLoad(done){var ks=Object.keys(KF),n=ks.length,bad=false;ks.forEach(function(k){var f=KF[k];if(f.hex){if(--n===0)done(!bad);return;}
+ fetch(f.u+'?v=1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){var u=new Uint8Array(b),h=[];for(var i=0;i<u.length;i++)h.push(HX[u[i]>>4]+HX[u[i]&15]);f.hex=h.join('');f.len=u.length;
+  try{var ff=new FontFace(f.n,b);document.fonts.add(ff);return ff.load();}catch(e){}}).then(function(){if(--n===0)done(!bad);},function(){bad=true;if(--n===0)done(false);});});}
+function kcov(t){for(var i=0;i<t.length;i++){var ch=t.charAt(i),c=ch.charCodeAt(0);if(c>=32&&c<127)continue;if(KOK.indexOf(ch)<0)return false;}return true;}
+function nat(x,W){var s=W/480,Hh=Math.round(320*s),q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount(),box=222*s,m=Math.max(1,Math.floor(box/k)),side=k*m,ox=Math.round(22*s+(box-side)/2),oy=Math.round(34*s+(box-side)/2);
+ var tx=Math.round(264*s),mw=W-tx-Math.round(14*s),dr=/^data\./.test(x.d||''),cv=document.createElement('canvas').getContext('2d'),z='';
+ var T=function(t,y,wt,sz,x0,w0){t=String(t).replace(/[\^~]/g,'');if(!kcov(t))return false;var f=sz*s,fn=KF[wt].n;cv.font=f+'px '+fn;var tw=cv.measureText(t).width,lim=w0||mw;if(tw>lim)f=f*lim/tw;f=Math.max(8,Math.round(f));
+  z+='^FT'+Math.round(x0==null?tx:x0)+','+Math.round(y*s)+'^A@N,'+f+','+f+',R:'+fn+'.TTF^FD'+t+'^FS';return true;};
+ var ok=T(dr?'데이터가 안 열리나요?':'고장났나요?',68,'B',37)&&T('QR 찍고',112,'M',27)&&T(dr?'바로 복구 접수':'바로 수리 접수',148,'B',27)&&T(dr?'무료상담 080-236-5114':'전화 043-236-5114',206,'M',22)&&T('(주)씨앤씨',244,'B',27)&&T(foot(x),298,'M',17,22*s,W-44*s);
+ if(!ok)return null;
+ z+='^FO'+tx+','+Math.round(170*s)+'^GB'+mw+','+Math.max(2,Math.round(2*s))+','+Math.max(2,Math.round(2*s))+'^FS';
+ z+='^FO'+ox+','+oy+'^BQN,2,'+m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
+ return{w:W,h:Hh,z:z};}
+function zpl(){kfLoad(function(fok){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
+ L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok?nat(x,W):null;
+  if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
+  var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
+  z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+q.oy+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
+ if(used)z='~DYR:'+KF.B.n+',A,T,'+KF.B.len+',,'+KF.B.hex+'\n~DYR:'+KF.M.n+',A,T,'+KF.M.len+',,'+KF.M.hex+'\n'+z;
  var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi). 내려받은 파일을 열면 인쇄돼요.';}
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi'+(used?' · 프린터 글꼴':' · 그림 글자')+'). 내려받은 파일을 열면 인쇄돼요.';});}
 $('zp').onclick=function(){fonts(zpl);};
 $('pp').onclick=function(){fonts(function(){var c=many.length?1:cnt(),p=$('pr'),h='',ok=true;L.forEach(function(x){var cv=document.createElement('canvas');if(!draw(cv,x,1920,true))ok=false;bw1(cv);var u=cv.toDataURL('image/png');for(var i=0;i<c;i++)h+='<img src="'+u+'" alt="">';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}p.innerHTML=h;setTimeout(function(){window.print();},200);});};
