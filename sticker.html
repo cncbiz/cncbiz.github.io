@@ -85,7 +85,7 @@ function MM(){var w=parseInt(($('sw')||{}).value,10),h=parseInt(($('sh')||{}).va
 function SZ(){var m=MM();return m.w+'×'+m.h;}
 function lines(x){var dr=/^data\./.test(x.d||'');return[dr?'데이터가 안 열리나요?':'고장났나요?','QR 찍고',dr?'바로 복구 접수':'바로 수리 접수',dr?'무료상담 080-236-5114':'전화 043-236-5114','(주)씨앤씨',foot(x)];}
 function geo(x,W){var mm=MM(),dm=W/mm.w,H=Math.round(mm.h*dm),u=H/240,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount();
- var mar=Math.round(2*dm),box=Math.min(H-2*mar,Math.round(W*0.46)),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=mar,oy=Math.round((H-side)/2),tx=ox+side+Math.round(2.5*dm);
+ var qm=Math.round(0.5*dm),mar=Math.round(0.75*dm),box=Math.min(H-2*qm,Math.round(W*0.5)),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=qm,oy=Math.round((H-side)/2),tx=ox+side+Math.round(1.5*dm);   // 2026-12-22: QR 한 칸 크게 (여백 2mm→0.5mm)
  // 글자 줄: 세로 240 기준 위치·크기를 실제 세로에 맞춰 늘리고 줄임 · 가로가 모자라면 줄마다 자동으로 작게
  return{y:{ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
 // 스티커를 원하는 크기(가로 점 수)로 그림 — 글자는 글꼴로 바로 그려서 크기를 키워도 안 깨짐
@@ -112,7 +112,7 @@ function gfa(cv){var W=cv.width,Hh=cv.height,bpr=Math.ceil(W/8),d=cv.getContext(
  var tot=bpr*Hh;return '^GFA,'+tot+','+tot+','+bpr+','+o.join('');}
 // ✍️ 2026-12-22 (오후 수정) 4가지 방식 비교 → 프린터 점 크기 그대로 그리고(글꼴 힌팅 살림) 59% 이상 진한 점만 검게가 가장 고르게 또렷 · 예전 설명: 글자 또렷하게 (203dpi ZD230 등): 글자는 3배 크기로 그린 뒤 프린터 점 크기로 줄이면서 1/3 이상 칠해진 점은 검게 → 획이 끊기거나 흐리지 않음
 //    QR은 그림이 아니라 프린터가 직접 찍는 QR(^BQ)로 → 칸이 칼같이 또렷 · 농도(^MD)·속도(^PR 2)도 함께
-function raster(x,W,S3,TH){S3=S3||1;TH=TH||150;var big=document.createElement('canvas');big._noQr=true;if(!draw(big,x,W*S3,true))return null;
+function raster(x,W,S3,TH){S3=S3||1;TH=TH||165;var big=document.createElement('canvas');big._noQr=false;if(!draw(big,x,W*S3,true))return null;
  var H=Math.round(big.height/S3),BW=big.width,d=big.getContext('2d').getImageData(0,0,BW,big.height).data,bpr=Math.ceil(W/8),o=[];
  for(var y=0;y<H;y++){var row='';for(var b=0;b<bpr;b++){var v=0;for(var k=0;k<8;k++){var xx=b*8+k;if(xx>=W)continue;var sum=0,n=0;
   for(var yy=y*S3;yy<y*S3+S3;yy++)for(var x2=xx*S3;x2<xx*S3+S3;x2++){var i=(yy*BW+x2)*4;sum+=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;n++;}
@@ -138,10 +138,10 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  return{w:W,h:g.H,z:z};}
 // 2026-12-22 16:03 사용자 요청: 글꼴 지정·글꼴 보내기 없이 「출력 명령어만」 → 글자는 그림 한 장(^GFA), QR은 ^BQ, ~DY·^A@·^CI28 안 씀
 function zplMake(done){(function(cb){cb(false);})(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
- L.forEach(function(x){var head='^XA^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=null;
+ L.forEach(function(x){var head='^XA^PW'+W+(md?'^MD'+md:'')+'^PR2',n=null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
-  z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
+  z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS'+(c>1?'^PQ'+c:'')+'^XZ\n';});   // 2026-12-22: QR도 그림 안에 (^BQ 없음) · 1장이면 ^PQ 생략
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  done(z,{n:many.length||c,used:used});});}
 function zpl(){zplMake(function(z,i){var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+SZ().replace('×','x')+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
