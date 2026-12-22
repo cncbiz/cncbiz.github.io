@@ -87,7 +87,7 @@ function lines(x){var dr=/^data\./.test(x.d||'');return[dr?'데이터가 안 열
 function geo(x,W){var mm=MM(),dm=W/mm.w,H=Math.round(mm.h*dm),u=H/240,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount();
  var qm=Math.round(0.5*dm),mar=Math.round(0.75*dm),box=Math.min(H-2*qm,Math.round(W*0.5)),m=Math.max(1,Math.floor(box/k)),side=k*m,ox=qm,oy=Math.round((H-side)/2),tx=ox+side+Math.round(1.5*dm);   // 2026-12-22: QR 한 칸 크게 (여백 2mm→0.5mm)
  // 글자 줄: 세로 240 기준 위치·크기를 실제 세로에 맞춰 늘리고 줄임 · 가로가 모자라면 줄마다 자동으로 작게
- return{y:{ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
+ return{y:{ln:126,it:[[50,'B',33],[83,'M',23],[113,'B',24],[156,'M',19],[190,'B',26],[228,'M',13]]},s:u,q:q,k:k,m:m,ox:ox,oy:oy,H:H,tx:tx,mw:Math.round(W-tx-mar)};}
 // 스티커를 원하는 크기(가로 점 수)로 그림 — 글자는 글꼴로 바로 그려서 크기를 키워도 안 깨짐
 function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,W),s=g.s,Hh=g.H;cv.width=W;cv.height=Hh;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,Hh);
  var k=g.k,m=g.m,ox=g.ox,oy=g.oy,q=g.q;cv._qr={k:k,m:m,ox:ox,oy:oy};c.fillStyle='#000';if(!cv._noQr)for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
