@@ -42,7 +42,8 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <label for="dk" style="margin-top:14px">인쇄 농도</label>
 <select id="dk" class="sel"><option value="0" selected>보통 (추천 · 배경 점 없음)</option><option value="3">조금 진하게</option><option value="6">진하게 (배경에 점이 생길 수 있음)</option></select>
 <div class="note">글자는 굵게 그려서 보내고 천천히 인쇄해요 · 배경에 점이 찍히면 「보통」으로 두세요</div>
-<button type="button" class="btn pri" id="zp">지브라 프린터로 인쇄 (ZPL 파일 받기)</button>
+<div id="bpBox" style="margin-top:6px"><label for="bpSel">지브라 프린터 <small style="font-weight:500;color:#6b7684">ZDesigner · Zebra Browser Print로 바로 인쇄</small></label><select id="bpSel" class="sel"><option value="">프린터 찾는 중…</option></select><button type="button" class="btn pri" id="bpGo">🖨 프린터로 바로 인쇄</button><div class="note" id="bpNote"></div></div>
+<button type="button" class="btn sec" id="zp">ZPL 파일로 받기 (인쇄 도우미용)</button>
 <div class="note">받은 파일을 열면 바로 인쇄돼요 · 인쇄 도우미가 설치된 PC</div>
 <button type="button" class="btn sec" id="pp">일반 인쇄 창 열기</button>
 <div class="note">바텐더용·다른 라벨프린터는 이쪽 · 용지를 <span class="szt">60×30mm</span>, 여백 없음으로 맞춰 주세요</div>
@@ -133,16 +134,37 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  z+='^FO'+tx+','+Math.round(g.y.ln*s)+'^GB'+mw+','+th+','+th+'^FS';
  z+='^FO'+g.ox+','+Math.max(0,g.oy-Math.round(10*g.s))+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
  return{w:W,h:g.H,z:z};}
-function zpl(){kfLoad(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
+function zplMake(done){kfLoad(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
  L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok?nat(x,W):null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  if(used)z='~DYR:'+KF.B.n+',A,T,'+KF.B.len+',,'+KF.B.hex+'\n~DYR:'+KF.M.n+',A,T,'+KF.M.len+',,'+KF.M.hex+'\n'+z;
- var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+SZ().replace('×','x')+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+(many.length||c)+'장 · '+dp.value+'dpi'+(used?' · 프린터 글꼴':' · 그림 글자')+'). 내려받은 파일을 열면 인쇄돼요.';});}
+ done(z,{n:many.length||c,used:used});});}
+function zpl(){zplMake(function(z,i){var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-'+SZ().replace('×','x')+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},3000);msg.textContent='파일을 받았어요 ('+i.n+'장 · '+dp.value+'dpi'+(i.used?' · 프린터 글꼴':' · 그림 글자')+'). 내려받은 파일을 열면 인쇄돼요.';});}
 $('zp').onclick=function(){fonts(zpl);};
+// 🖨 Zebra Browser Print (2026-12-22): PC에 설치된 지브라 무료 프로그램이 ZDesigner 프린터로 ZPL을 바로 보냄 (http://127.0.0.1:9100 · 없으면 https 9101)
+var BP={base:'',list:[]};
+function bpReq(path,body){var tries=BP.base?[BP.base]:['http://127.0.0.1:9100','https://127.0.0.1:9101'];
+ return tries.reduce(function(pr,b){return pr.catch(function(){return fetch(b+path,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body}:{}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);BP.base=b;return r.text();});});},Promise.reject());}
+function bpFind(){var sel=$('bpSel'),note=$('bpNote');
+ bpReq('/available').then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}var L2=(j.printer||[]).filter(function(d){return d&&d.uid;});
+  return bpReq('/default?type=printer').then(function(t2){var d=null;try{d=JSON.parse(t2);}catch(e){}return{L:L2,d:d};},function(){return{L:L2,d:null};});})
+ .then(function(r){var L2=r.L;if(r.d&&r.d.uid&&!L2.some(function(x){return x.uid===r.d.uid;}))L2.unshift(r.d);BP.list=L2;
+  if(!L2.length){sel.innerHTML='<option value="">연결된 지브라 프린터가 없어요</option>';note.textContent='프린터 전원·USB 연결을 확인하고 새로고침해 주세요.';return;}
+  var keep='';try{keep=localStorage.getItem('qr_bp')||'';}catch(e){}
+  sel.innerHTML=L2.map(function(x,i){var nm=String(x.name||x.uid).replace(/[<>&"]/g,'');return '<option value="'+i+'"'+((keep&&x.uid===keep)||(!keep&&r.d&&x.uid===r.d.uid)?' selected':'')+'>'+nm+(x.connection?' ('+x.connection+')':'')+'</option>';}).join('');
+  note.textContent='고른 프린터로 바로 인쇄돼요 · 파일 받기·인쇄 도우미가 필요 없어요';})
+ .catch(function(){sel.innerHTML='<option value="">Zebra Browser Print가 없어요</option>';$('bpGo').textContent='🖨 프린터로 바로 인쇄 (설치 필요)';
+  note.innerHTML='처음 한 번만: <a href="https://www.zebra.com/us/en/support-downloads/software/printer-software/browser-print.html" target="_blank" rel="noopener">Zebra Browser Print 받기</a> → 설치 후 실행 → 이 페이지 새로고침 · 그 전에는 아래 「ZPL 파일로 받기」를 써 주세요';});}
+$('bpSel').onchange=function(){var d=BP.list[Number($('bpSel').value)];try{if(d)localStorage.setItem('qr_bp',d.uid);}catch(e){}};
+$('bpGo').onclick=function(){var d=BP.list[Number($('bpSel').value)];if(!d){bpFind();msg.textContent='프린터를 다시 찾고 있어요. 그래도 안 되면 「ZPL 파일로 받기」를 써 주세요.';return;}
+ var b=$('bpGo');b.disabled=true;msg.textContent='프린터로 보내는 중…';
+ fonts(function(){zplMake(function(z,i){bpReq('/write',JSON.stringify({device:d,data:z})).then(function(){b.disabled=false;msg.textContent='✓ '+String(d.name||'프린터')+'로 보냈어요 ('+i.n+'장 · '+dp.value+'dpi'+(i.used?' · 프린터 글꼴':' · 그림 글자')+')';},
+  function(e){b.disabled=false;msg.textContent='보내지 못했어요 ('+e.message+'). Zebra Browser Print가 켜져 있는지 확인하거나 「ZPL 파일로 받기」를 써 주세요.';});});});};
+bpFind();
 $('pp').onclick=function(){fonts(function(){var c=many.length?1:cnt(),p=$('pr'),h='',ok=true;L.forEach(function(x){var cv=document.createElement('canvas');if(!draw(cv,x,1920,true))ok=false;bw1(cv);var u=cv.toDataURL('image/png');for(var i=0;i<c;i++)h+='<img src="'+u+'" alt="">';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}p.innerHTML=h;setTimeout(function(){window.print();},200);});};
 })();
