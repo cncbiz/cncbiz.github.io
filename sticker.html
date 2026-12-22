@@ -35,6 +35,7 @@ a.dl{display:inline-block;margin:10px 6px 0 0;background:#f2f4f6;color:#191f28;f
 <div class="qty"><button type="button" id="mi" aria-label="한 장 줄이기">−</button><input id="n" type="number" inputmode="numeric" min="1" max="50" value="1"><button type="button" id="pl" aria-label="한 장 늘리기">+</button><span style="color:#6b7684;font-size:14px">장</span></div></div>
 <label for="sz" style="margin-top:14px">라벨 크기</label>
 <div class="qty" style="gap:6px"><input id="sw" type="number" inputmode="numeric" min="20" max="110" value="40" aria-label="용지 가로 mm" style="width:80px"><span style="color:#6b7684">×</span><input id="sh" type="number" inputmode="numeric" min="15" max="110" value="30" aria-label="용지 세로 mm" style="width:80px"><span style="color:#6b7684;font-size:14px">mm (가로 × 세로)</span></div>
+<label style="margin-top:10px">인쇄 위치 조정 <small style="font-weight:500;color:#6b7684">라벨에서 밀려 찍힐 때만 · mm</small></label><div class="qty" style="gap:6px"><span style="color:#6b7684;font-size:14px">오른쪽으로</span><input id="ox" type="number" inputmode="numeric" min="-60" max="60" value="0" style="width:70px"><span style="color:#6b7684;font-size:14px">아래로</span><input id="oy" type="number" inputmode="numeric" min="-30" max="30" value="0" style="width:70px"></div>
 <div class="note">프린터에 들어간 라벨 용지 크기를 적으면 QR·글자 크기와 배치가 자동으로 맞춰져요 · 이 PC에 기억돼요</div>
 <label for="dpi" style="margin-top:14px">지브라 프린터 해상도</label>
 <select id="dpi" class="sel"><option value="203">203 dpi (8 dots/mm · 가장 흔함)</option><option value="300">300 dpi (12 dots/mm)</option><option value="600">600 dpi (24 dots/mm)</option></select>
@@ -98,7 +99,7 @@ function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,
  c.fillRect(tx,Math.round(g.y.ln*s),mw,Math.max(2,Math.round(2*s)));return true;}
 function szUI(){var m=MM();document.querySelectorAll('.szt').forEach(function(e){e.textContent=m.w+'×'+m.h+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:'+m.w+'mm '+m.h+'mm;margin:0}#pr img{width:'+m.w+'mm;height:'+m.h+'mm}}';}
 function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
-try{var w0=localStorage.getItem('qr_w2'),h0=localStorage.getItem('qr_h2');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
+try{['ox','oy'].forEach(function(id){var v=localStorage.getItem('qr_'+id);if(v!=null&&$(id))$(id).value=v;$(id).oninput=function(){try{localStorage.setItem('qr_'+id,$(id).value);}catch(e){}};});var w0=localStorage.getItem('qr_w2'),h0=localStorage.getItem('qr_h2');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
 function pvDraw(){szUI();if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';}
 ['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w2',m.w);localStorage.setItem('qr_h2',m.h);}catch(x){}fonts(pvDraw);};});
 fonts(pvDraw);
@@ -139,7 +140,7 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  return{w:W,h:g.H,z:z};}
 // 2026-12-22 16:03 사용자 요청: 글꼴 지정·글꼴 보내기 없이 「출력 명령어만」 → 글자는 그림 한 장(^GFA), QR은 ^BQ, ~DY·^A@·^CI28 안 씀
 function zplMake(done){(function(cb){cb(false);})(function(fok){var W=Math.round(MM().w*(DPI[dp.value]||8)),c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
- L.forEach(function(x){var head='^XA^PW'+W+(md?'^MD'+md:'')+'^PR2',n=null;
+ L.forEach(function(x){var dpm=DPI[dp.value]||8,lx=Math.round((parseFloat(($('ox')||{}).value)||0)*dpm),ly=Math.round((parseFloat(($('oy')||{}).value)||0)*dpm),head='^XA^PW'+(W+Math.max(0,lx))+(lx||ly?'^LH'+Math.max(0,lx)+','+Math.max(0,ly)+(ly<0?'^LT'+ly:''):'')+(md?'^MD'+md:'')+'^PR2',n=null;   // 위치 조정 (2026-12-22)
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
   z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS'+(c>1?'^PQ'+c:'')+'^XZ\n';});   // 2026-12-22: QR도 그림 안에 (^BQ 없음) · 1장이면 ^PQ 생략
