@@ -78,7 +78,7 @@ $('mi').onclick=function(){n.value=Math.max(1,cnt()-1);};
 $('pl').onclick=function(){n.value=Math.min(50,cnt()+1);};
 // 스티커 배치 (가로 480 기준 단위) — 60×40mm / 60×30mm (2026-12-22 30mm 추가 · 기본)
 var LY={40:{h:320,qx:22,qy:34,qb:222,tx:264,rm:14,ln:170,it:[[68,'B',37],[112,'M',27],[148,'B',27],[206,'M',22],[244,'B',27],[298,'M',17,22,436]]},
- 30:{h:240,qx:14,qy:18,qb:204,tx:232,rm:12,ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13,232,236]]}};
+ 30:{h:240,qx:14,qy:20,qb:200,tx:232,rm:12,ln:126,it:[[50,'B',31],[82,'M',22],[110,'B',22],[154,'M',18],[184,'B',22],[226,'M',13,232,236]]}};
 function SZ(){var v=($('sz')||{}).value;return LY[v]?v:'30';}
 function lines(x){var dr=/^data\./.test(x.d||'');return[dr?'데이터가 안 열리나요?':'고장났나요?','QR 찍고',dr?'바로 복구 접수':'바로 수리 접수',dr?'무료상담 080-236-5114':'전화 043-236-5114','(주)씨앤씨',foot(x)];}
 function geo(x,W){var y=LY[SZ()],s=W/480,q=qrcode(0,'M');q.addData(url(x));q.make();var k=q.getModuleCount(),box=y.qb*s,m=Math.max(1,Math.floor(box/k)),side=k*m;
@@ -127,13 +127,13 @@ function nat(x,W){var g=geo(x,W),s=g.s,tx=g.tx,mw=g.mw,cv=document.createElement
  var tl=lines(x),ok=true;g.y.it.forEach(function(a,i){if(ok)ok=T(tl[i],a[0],a[1],a[2],a[3]==null?null:a[3]*s,a[4]==null?null:a[4]*s);});
  if(!ok)return null;var th=Math.max(2,Math.round(2*s));
  z+='^FO'+tx+','+Math.round(g.y.ln*s)+'^GB'+mw+','+th+','+th+'^FS';
- z+='^FO'+g.ox+','+g.oy+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
+ z+='^FO'+g.ox+','+Math.max(0,g.oy-Math.round(10*g.s))+'^BQN,2,'+g.m+'^FDMA,'+url(x).replace(/[\^~]/g,'')+'^FS';
  return{w:W,h:g.H,z:z};}
 function zpl(){kfLoad(function(fok){var W=DPI[dp.value]||480,c=many.length?1:cnt(),z='',ok=true,md=parseInt(($('dk')||{}).value||'0',10)||0,used=false;
  L.forEach(function(x){var head='^XA^CI28^PW'+W+'^LH0,0'+(md?'^MD'+md:'')+'^PR2,2,2',n=fok?nat(x,W):null;
   if(n){used=true;z+=head+'^LL'+n.h+n.z+'^PQ'+c+'^XZ\n';return;}
   var r=raster(x,W);if(!r){ok=false;return;}var q=r.qr,u=url(x).replace(/[\^~]/g,'');
-  z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+q.oy+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
+  z+=head+'^LL'+r.h+'^FO0,0'+r.g+'^FS^FO'+q.ox+','+Math.max(0,q.oy-Math.round(10*W/480))+'^BQN,2,'+q.m+'^FDMA,'+u+'^FS^PQ'+c+'^XZ\n';});
  if(!ok){msg.textContent='QR을 그리지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
  if(used)z='~DYR:'+KF.B.n+',A,T,'+KF.B.len+',,'+KF.B.hex+'\n~DYR:'+KF.M.n+',A,T,'+KF.M.len+',,'+KF.M.hex+'\n'+z;
  var b=new Blob([z],{type:'application/octet-stream'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-sticker-60x'+SZ()+'-'+dp.value+'dpi.zpl';document.body.appendChild(a);a.click();
