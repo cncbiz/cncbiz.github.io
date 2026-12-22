@@ -94,20 +94,26 @@ function geo(x,W){var mm=MM(),dm=W/mm.w,H=Math.round(mm.h*dm),u=H/240,q=qrcode(0
 function draw(cv,x,W,bw){if(typeof qrcode!=='function')return false;var g=geo(x,W),s=g.s,Hh=g.H;cv.width=W;cv.height=Hh;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,Hh);
  var k=g.k,m=g.m,ox=g.ox,oy=g.oy,q=g.q;cv._qr={k:k,m:m,ox:ox,oy:oy};c.fillStyle='#000';if(!cv._noQr)for(var r=0;r<k;r++)for(var i=0;i<k;i++)if(q.isDark(r,i))c.fillRect(ox+i*m,oy+r*m,m,m);
  var tx=g.tx,mw=g.mw;c.textBaseline='alphabetic';
- var T=function(t,y,wt,sz,x0,w0){var f=sz*s;c.font=wt+' '+f+'px '+FF;var tw=c.measureText(t).width,lim=w0||mw;if(tw>lim){f=f*lim/tw;c.font=wt+' '+f+'px '+FF;}c.fillText(t,x0==null?tx:x0,y*s);};
- var tl=lines(x);g.y.it.forEach(function(a,i){T(tl[i],a[0],a[1]==='B'?(bw?900:800):(bw?700:500),a[2],a[3]==null?null:a[3]*s,a[4]==null?null:a[4]*s);});
+ var T=function(t,y,wt,sz,x0,w0,kk){if(!t)return;var f=sz*s,X=x0==null?tx:x0;if(bw&&SP&&Math.round(f)<=44){for(var nn=Math.round(f);nn>=12;nn--){var e=SP[kk+'|'+t+'|'+nn];if(e&&e[0]<=(w0||mw)){blit(c,e,Math.round(X),Math.round(y*s)-e[2]);return;}}}c.font=wt+' '+f+'px '+FF;var tw=c.measureText(t).width,lim=w0||mw;if(tw>lim){f=f*lim/tw;c.font=wt+' '+f+'px '+FF;}c.fillText(t,x0==null?tx:x0,y*s);};
+ var tl=lines(x);g.y.it.forEach(function(a,i){T(tl[i],a[0],a[1]==='B'?(bw?900:800):(bw?700:500),a[2],a[3]==null?null:a[3]*s,a[4]==null?null:a[4]*s,a[1]);});
  c.fillRect(tx,Math.round(g.y.ln*s),mw,Math.max(2,Math.round(2*s)));return true;}
 function szUI(){var m=MM();document.querySelectorAll('.szt').forEach(function(e){e.textContent=m.w+'×'+m.h+'mm';});var st=$('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st);}st.textContent='@media print{@page{size:'+m.w+'mm '+m.h+'mm;margin:0}#pr img{width:'+m.w+'mm;height:'+m.h+'mm}}';}
-function fonts(f){var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
+// ✍️ 2026-12-22 글자 선명도: 고정 문구는 나눔고딕(힌팅) 흑백 글자를 미리 점 단위로 만들어 둔 것(fonts/txt.json)을 그대로 찍음 → 203dpi에서 획이 고르고 또렷 · 없는 크기·문구만 글꼴로 그림
+var SP=null,SPP=fetch('fonts/txt.json?v=1').then(function(r){return r.json();}).then(function(j){SP=j;},function(){});
+function blit(c,e,x,y){var b=e._b;if(!b){var s2=atob(e[3]);b=e._b=new Uint8Array(s2.length);for(var i=0;i<s2.length;i++)b[i]=s2.charCodeAt(i);}var w=e[0],h=e[1],bpr=(w+7)>>3;c.fillStyle='#000';
+ for(var yy=0;yy<h;yy++){var run=-1;for(var xx=0;xx<=w;xx++){var on=xx<w&&(b[yy*bpr+(xx>>3)]&(128>>(xx&7)));if(on&&run<0)run=xx;else if(!on&&run>=0){c.fillRect(x+run,y+yy,xx-run,1);run=-1;}}}}
+function fonts(f){var f0=f;f=function(){SPP.then(f0,f0);};var go=function(){try{f();}catch(e){}};if(document.fonts&&document.fonts.load){Promise.all(['500 20px Pretendard','700 20px Pretendard','800 20px Pretendard','900 20px Pretendard'].map(function(x){return document.fonts.load(x,'고장전화씨앤씨');})).then(go,go);}else go();}
 try{['ox','oy'].forEach(function(id){var v=localStorage.getItem('qr_'+id);if(v!=null&&$(id))$(id).value=v;$(id).oninput=function(){try{localStorage.setItem('qr_'+id,$(id).value);}catch(e){}};});var w0=localStorage.getItem('qr_w2'),h0=localStorage.getItem('qr_h2');if(w0)$('sw').value=w0;if(h0)$('sh').value=h0;}catch(e){}
-function pvDraw(){szUI();if(!draw($('pv'),L[0],1920,false))msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';}
+function pvDraw(){szUI();var dpm=DPI[(dp||$('dpi')).value]||8,t=document.createElement('canvas');if(!draw(t,L[0],Math.round(MM().w*dpm),true)){msg.textContent='미리보기를 못 그렸어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return;}
+ var tc=t.getContext('2d'),im=tc.getImageData(0,0,t.width,t.height),d=im.data;for(var i=0;i<d.length;i+=4){var v=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)<165?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}tc.putImageData(im,0,0);
+ var pv=$('pv'),k=Math.max(1,Math.ceil(1200/t.width));pv.width=t.width*k;pv.height=t.height*k;var pc=pv.getContext('2d');pc.imageSmoothingEnabled=false;pc.drawImage(t,0,0,pv.width,pv.height);}   // 미리보기 = 프린터로 가는 점 그대로 확대
 ['sw','sh'].forEach(function(id){var e=$(id);if(e)e.oninput=function(){var m=MM();try{localStorage.setItem('qr_w2',m.w);localStorage.setItem('qr_h2',m.h);}catch(x){}fonts(pvDraw);};});
 fonts(pvDraw);
 var DPI={'203':8,'300':12,'600':24},dp=$('dpi');   // 1mm당 점 수
 try{var tm0=localStorage.getItem('qr_tm');if(tm0&&$('tm'))$('tm').value=tm0;var sv=localStorage.getItem('qr_dpi');if(DPI[sv])dp.value=sv;var sk=localStorage.getItem('qr_dk2');if(sk!=null&&$('dk'))$('dk').value=sk;}catch(e){}
 if($('tm'))$('tm').onchange=function(){try{localStorage.setItem('qr_tm',$('tm').value);}catch(e){}};
 if($('dk'))$('dk').onchange=function(){try{localStorage.setItem('qr_dk2',$('dk').value);}catch(e){}};
-dp.onchange=function(){try{localStorage.setItem('qr_dpi',dp.value);}catch(e){}};
+dp.onchange=function(){try{localStorage.setItem('qr_dpi',dp.value);}catch(e){}fonts(pvDraw);};
 var HX='0123456789ABCDEF';
 function gfa(cv){var W=cv.width,Hh=cv.height,bpr=Math.ceil(W/8),d=cv.getContext('2d').getImageData(0,0,W,Hh).data,o=[],p=0;
  for(var y=0;y<Hh;y++){var row='';for(var b=0;b<bpr;b++){var v=0;for(var k=0;k<8;k++){var xx=b*8+k;if(xx<W){var i=(y*W+xx)*4;if(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114<140)v|=(128>>k);}}row+=HX[v>>4]+HX[v&15];}o.push(row);}
